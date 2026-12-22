@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#0f294a"/>
+      <stop offset="58%" stop-color="#081426"/>
+      <stop offset="100%" stop-color="#060b14"/>
+    </radialGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="32%" stop-color="#35b6ff" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#35b6ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="facetA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a8e4ff"/>
+      <stop offset="100%" stop-color="#1976d2"/>
+    </linearGradient>
+    <linearGradient id="facetB" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#60d0ff"/>
+      <stop offset="100%" stop-color="#0b467a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="0" fill="url(#bgGrad)"/>
+  <g transform="translate(256 256) scale(0.74) translate(-256 -256)">
+    <circle cx="256" cy="256" r="196" fill="url(#coreGlow)"/>
+    <ellipse cx="256" cy="256" rx="190" ry="92" transform="rotate(-24 256 256)" fill="none" stroke="#d4a24c" stroke-width="11" opacity="0.92"/>
+    <ellipse cx="256" cy="256" rx="176" ry="78" transform="rotate(28 256 256)" fill="none" stroke="#35b6ff" stroke-width="8" opacity="0.78"/>
+    <ellipse cx="256" cy="256" rx="208" ry="118" transform="rotate(8 256 256)" fill="none" stroke="#ff7a17" stroke-width="5" opacity="0.52"/>
+    <!-- Hexagonal Bipyramid Crystal -->
+    <polygon points="256,82 174,218 256,246" fill="url(#facetA)" opacity="0.94"/>
+    <polygon points="256,82 338,218 256,246" fill="url(#facetB)" opacity="0.96"/>
+    <polygon points="174,218 192,306 256,246" fill="#2196f3" opacity="0.9"/>
+    <polygon points="338,218 320,306 256,246" fill="#0d5ba3" opacity="0.94"/>
+    <polygon points="192,306 256,430 256,246" fill="#35b6ff" opacity="0.92"/>
+    <polygon points="320,306 256,430 256,246" fill="#1565c0" opacity="0.95"/>
+    <g fill="none" stroke="#e6f7ff" stroke-width="5" stroke-linejoin="round" opacity="0.88">
+      <polygon points="256,82 338,218 320,306 256,430 192,306 174,218"/>
+      <polyline points="174,218 256,246 338,218"/>
+      <line x1="256" y1="82" x2="256" y2="430"/>
+      <polyline points="192,306 256,246 320,306"/>
+    </g>
+    <circle cx="256" cy="248" r="30" fill="#ffffff" opacity="0.92"/>
+    <circle cx="256" cy="248" r="14" fill="#d4a24c"/>
+    <circle cx="404" cy="186" r="9" fill="#d4a24c"/>
+    <circle cx="110" cy="318" r="7" fill="#35b6ff"/>
+  </g>
+</svg>

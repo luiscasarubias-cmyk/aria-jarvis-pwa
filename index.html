@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="jarvis" data-orb-state="reposo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A.R.I.A. · Móvil v2.2 · Force Studios</title>
+<meta name="theme-color" content="#060b14">
+<meta name="description" content="A.R.I.A. Móvil v2.2 — Web App instalable (PWA) con Núcleo 3D reactivo, Sede Pixel y Segundo Cerebro.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="A.R.I.A.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+  :root{
+    --bg:#060b14; --panel:#0b1424; --panel-2:#101c31; --borde:rgba(56,189,248,.24);
+    --texto:#eaf4ff; --mut:#8aa6c7; --oro:#d4a24c; --naranja:#ff7a17; --azul:#35b6ff;
+    --ok:#22c55e; --amar:#fbbf24; --mal:#ef4444;
+    --aria-live-rms:0.04;
+  }
+  html[data-theme="hextech"]{
+    --bg:#120e09; --panel:#1e1710; --panel-2:#271e15; --borde:#5a4326;
+    --texto:#f3e9d7; --mut:#b9a585; --oro:#c9973f; --naranja:#ff7a17; --azul:#35b6ff;
+  }
+  html[data-theme="forja"]{
+    --bg:#100a08; --panel:#1c120e; --panel-2:#261812; --borde:#633822;
+    --texto:#fceee4; --mut:#cfa58f; --oro:#f59e0b; --naranja:#f97316; --azul:#38bdf8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:radial-gradient(circle at 50% 0%,#0f223d 0%,var(--bg) 56%);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+  #app{display:block;min-height:100vh}
+  /* ===== Menú desplegable izquierdo (#074) ===== */
+  aside{position:fixed;left:0;top:0;bottom:0;width:min(272px,84vw);background:rgba(9,16,29,.97);border-right:1px solid var(--borde);padding:16px 12px;display:flex;flex-direction:column;gap:8px;z-index:50;transform:translateX(-104%);transition:transform .2s ease;box-shadow:0 20px 50px #000b;backdrop-filter:blur(10px)}
+  aside.abierto{transform:translateX(0)}
+  #scrim{display:none;position:fixed;inset:0;background:#0000008c;z-index:45}
+  #scrim.on{display:block}
+  .logo{display:flex;align-items:center;gap:10px;padding:6px 6px 12px;border-bottom:1px solid var(--borde)}
+  .nucleo-mini{width:28px;height:28px;border-radius:8px;background:radial-gradient(circle at 40% 35%,#e6f7ff,#35b6ff 60%,#0a3d66);border:1.5px solid var(--oro);box-shadow:0 0 12px rgba(53,182,255,.45);flex-shrink:0}
+  .logo b{letter-spacing:2px;font-size:16px;display:block}.logo small{color:var(--mut);font-size:11px;display:block}
+  nav#nav{display:flex;flex-direction:column;gap:5px;overflow-y:auto}
+  nav#nav button{all:unset;display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px;border-radius:10px;cursor:pointer;color:var(--texto);font-size:14px;font-weight:500;border:1px solid transparent;transition:background .15s,border-color .15s}
+  nav#nav button:hover{background:rgba(53,182,255,.1)}
+  nav#nav button.on{background:linear-gradient(90deg,rgba(53,182,255,.22),rgba(212,162,76,.14));border-color:var(--azul);color:#fff;font-weight:700}
+  .grupo{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.12em;padding:10px 10px 3px}
+  .estado-app{margin-top:auto;padding:10px;border-radius:10px;background:var(--panel-2);border:1px solid var(--borde);font-size:11.5px;color:var(--mut);line-height:1.45}
+  .estado-app b{color:var(--oro)}
+  /* ===== Contenido principal ===== */
+  main{padding:12px 14px 36px;max-width:1180px;margin:0 auto}
+  header.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--borde);margin-bottom:14px}
+  #btnMenu{display:inline-flex;align-items:center;gap:8px;background:var(--panel);color:var(--texto);border:1px solid var(--borde);border-radius:10px;padding:0 13px;min-height:44px;font-size:14px;font-weight:700;cursor:pointer}
+  header.top h1{margin:0 auto 0 4px;font-size:20px;display:flex;align-items:center;gap:8px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--borde);border-radius:999px;padding:5px 10px;font-size:11.5px;color:var(--mut)}
+  .pill b{color:var(--texto)}.pill b.mal{color:var(--mal)}.pill b.ok{color:var(--ok)}.pill b.amar{color:var(--amar)}
+  .sub{width:100%;font-size:12px;color:var(--mut)}
+  .vista{display:none}.vista.on{display:block}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:14px}
+  .card h3{margin:0 0 8px;font-size:15px;color:var(--oro);display:flex;align-items:center;gap:8px}
+  .card p,.card li{margin:0 0 8px;font-size:13.5px;line-height:1.5;color:var(--texto)}
+  .card ul{margin:0;padding-left:18px}
+  .tag{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;border:1px solid var(--borde);color:var(--mut);margin:3px 4px 0 0}
+  .tag.ok{border-color:var(--ok);color:var(--ok)}.tag.amar{border-color:var(--amar);color:var(--amar)}.tag.azul{border-color:var(--azul);color:var(--azul)}.tag.mal{border-color:var(--mal);color:var(--mal)}
+  .fila{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  button.accion{background:var(--panel-2);color:var(--texto);border:1px solid var(--borde);border-radius:10px;padding:10px 13px;min-height:44px;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:transform .1s,border-color .15s}
+  button.accion:active{transform:scale(.97)}
+  button.accion.on{background:rgba(53,182,255,.18);border-color:var(--azul);color:#fff}
+  button.accion.primario{background:linear-gradient(135deg,rgba(53,182,255,.26),rgba(212,162,76,.22));border-color:var(--azul)}
+  button.accion.peligro{border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.12);color:#fecaca}
+  /* ===== Centro JARVIS + Núcleo 3D ===== */
+  .centro-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:stretch}
+  .nucleo-zona{position:relative;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 50% 48%,rgba(53,182,255,.16),rgba(6,11,20,.95) 72%);border:1px solid var(--borde);border-radius:18px;padding:12px;min-height:310px;overflow:hidden}
+  canvas#core3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  .core-hud-top,.core-hud-bottom{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .core-hud-bottom{pointer-events:auto;flex-direction:column;align-items:stretch;gap:8px;margin-top:auto}
+  .core-pill{font-size:11px;font-weight:700;letter-spacing:.06em;padding:5px 10px;border-radius:999px;background:rgba(6,11,20,.78);border:1px solid var(--borde);color:#cfe9ff;display:inline-flex;align-items:center;gap:6px}
+  .core-dot{width:8px;height:8px;border-radius:50%;background:var(--azul);box-shadow:0 0 8px var(--azul)}
+  .core-speech{background:rgba(6,11,20,.82);border:1px solid var(--borde);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.35;color:#eef8ff;text-align:center}
+  .core-states{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .core-states button{min-height:44px;border-radius:10px;border:1px solid var(--borde);background:rgba(11,20,36,.85);color:var(--texto);font-size:12px;font-weight:600;cursor:pointer}
+  .core-states button.on{border-color:var(--azul);background:rgba(53,182,255,.22);color:#fff}
+  .orden{display:flex;gap:8px;margin-top:8px}
+  .orden input{flex:1;min-width:0;background:rgba(6,11,20,.8);border:1px solid var(--borde);border-radius:10px;color:var(--texto);padding:10px 12px;font-size:15px;min-height:44px}
+  #respuesta{font-size:13.5px;color:#a9ddff;min-height:22px;margin-top:8px}
+  /* ===== Sede pixel v2.2 ===== */
+  .pulso-sede{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .sede-wrap{display:grid;grid-template-columns:1fr 300px;gap:12px;align-items:start}
+  canvas#cv{width:100%;height:auto;display:block;image-rendering:pixelated;border:2px solid var(--borde);border-radius:14px;background:#16110d;touch-action:manipulation;box-shadow:0 10px 26px #0008}
+  #ficha{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:13px;font-size:13.5px;line-height:1.5}
+  #ficha b{color:var(--oro)}
+  #ficha .ficha-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  #ficha .dot{width:12px;height:12px;border-radius:3px;flex:0 0 auto;border:1px solid #fff5}
+  .roles-rapidos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--borde)}
+  .roles-rapidos button{background:var(--panel-2);color:var(--texto);border:1px solid var(--borde);border-radius:8px;padding:9px 11px;min-height:44px;font-size:13px;cursor:pointer}
+  .roles-rapidos button.on{border-color:var(--oro);background:rgba(212,162,76,.18);color:#ffd584;font-weight:700}
+  /* ===== Segundo Cerebro Fusión #104/#105 ===== */
+  .sc-shell{background:#030906;border:1px solid #166534;border-radius:16px;padding:12px;transition:background .3s,border-color .3s}
+  .sc-shell.trabajo{background:#030712;border-color:#3730a3}
+  .sc-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:10px;border-bottom:1px solid #166534;margin-bottom:12px}
+  .sc-shell.trabajo .sc-head{border-color:#312e81}
+  .sc-orb{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fef3c7,#f59e0b 45%,#166534 78%,#052e16);box-shadow:0 0 18px #22c55e88;flex-shrink:0}
+  .sc-grid{display:grid;grid-template-columns:230px 1fr 1.35fr;gap:12px}
+  .sc-panel{background:#05170de8;border:1px solid #166534;border-radius:12px;padding:12px}
+  .sc-shell.trabajo .sc-panel{background:#070b1f;border-color:#3730a3}
+  .sc-panel h4{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#4ade80}
+  .sc-shell.trabajo .sc-panel h4{color:#a5b4fc}
+  .sc-panel input,.sc-panel textarea{width:100%;background:#02100a;color:#e6f4e9;border:1px solid #166534;border-radius:9px;padding:10px;font:inherit;font-size:14px}
+  .sc-shell.trabajo .sc-panel input,.sc-shell.trabajo .sc-panel textarea{background:#030712;border-color:#3730a3;color:#e0e7ff}
+  .sc-btn{min-height:44px;border:1px solid #22c55e;background:#052e16;color:#bbf7d0;border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .sc-shell.trabajo .sc-btn{border-color:#6366f1;background:#111133;color:#c7d2fe}
+  .sc-btn.on{border-color:#f59e0b;color:#fef3c7;box-shadow:0 0 10px #f59e0b55}
+  .sc-note{display:block;width:100%;text-align:left;margin:6px 0}
+  .sc-link{color:#4ade80;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .sc-shell.trabajo .sc-link{color:#a5b4fc}
+  canvas#scCv{width:100%;height:420px;display:block;border-radius:10px;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 78%,#0c3a20,#010604 72%)}
+  .sc-shell.trabajo canvas#scCv{background:radial-gradient(ellipse at 50% 50%,#15103d,#02040d 72%)}
+  .sc-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .sc-stat{border:1px solid #166534;border-radius:10px;padding:7px 11px;font-size:12px}
+  .sc-shell.trabajo .sc-stat{border-color:#3730a3}
+  .sc-stat b{font-size:17px;color:#4ade80}
+  .sc-shell.trabajo .sc-stat b{color:#a5b4fc}
+  /* ===== Sala MI PC y Config / Bóveda ===== */
+  .servidor{display:flex;gap:12px;align-items:flex-start}
+  .luz{width:18px;height:18px;border-radius:50%;flex:0 0 auto;margin-top:3px}
+  .luz.rojo{background:var(--mal);box-shadow:0 0 10px #ff5a5a}.luz.verde{background:var(--ok);box-shadow:0 0 10px #5ad08a}.luz.amarillo{background:var(--amar);box-shadow:0 0 10px #ffd75a}
+  .switch{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--borde);font-size:14px}
+  .switch small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+  .tog{width:54px;height:32px;min-height:44px;border-radius:999px;border:1px solid var(--oro);background:#0c1424;position:relative;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center}
+  .tog::after{content:"";position:absolute;left:4px;width:24px;height:24px;border-radius:50%;background:#7c8da6;transition:.18s}
+  .tog.on{background:rgba(53,182,255,.22)}.tog.on::after{left:24px;background:var(--azul)}
+  .vault-input{width:100%;background:rgba(6,11,20,.85);border:1px solid var(--borde);border-radius:9px;color:var(--texto);padding:10px;font-size:13.5px;min-height:44px;margin:6px 0}
+  .theme-swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .theme-swatch{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;min-height:44px;border-radius:10px;border:1px solid var(--borde);background:var(--panel-2);color:var(--texto);cursor:pointer;font-size:13px;font-weight:600;flex-shrink: 0}
+  .theme-swatch.on{border-color:var(--oro);color:#fff}
+  .swatch-dot{width:14px;height:14px;border-radius:50%;flex-shrink: 0}
+  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(90px);background:#0f1d33;border:1px solid var(--azul);color:#eef8ff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:70;opacity:0;transition:transform .2s,opacity .2s;max-width:90vw;text-align:center}
+  .toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+  footer{color:var(--mut);font-size:12px;margin-top:18px;line-height:1.55}
+  /* ===== Overlay de voz en vivo ===== */
+  #voice-overlay{display:none;position:fixed;inset:0;background:rgba(4,9,18,.92);z-index:60;align-items:center;justify-content:center;padding:16px}
+  #voice-overlay.open{display:flex}
+  .voice-modal{width:min(420px,100%);background:var(--panel);border:1px solid var(--azul);border-radius:18px;padding:18px;text-align:center}
+  /* ===== Móvil 390px: panel <= 40% alto ===== */
+  @media(max-width:900px){
+    .centro-hero,.sede-wrap,.sc-grid{grid-template-columns:1fr}
+    .sc-grid > .sc-panel:last-child{order:-1}
+    .nucleo-zona{min-height:270px}
+    #ficha{max-height:36vh;overflow-y:auto;padding:11px 12px;font-size:13px}
+    canvas#scCv{height:340px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+<aside aria-label="Menú lateral de salas">
+ <div class="logo"><div class="nucleo-mini"></div><div><b>A.R.I.A.</b><small>CEO de operaciones · Force Studios</small></div></div>
+ <nav id="nav"><div class="grupo">Salas</div>
+  <button data-v="centro" class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/><circle cx="12" cy="12" r="3"/></svg><span>Centro</span></button>
+  <button data-v="sede"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/><line x1="3" y1="12" x2="21" y2="12"/></svg><span>Sede pixel</span></button>
+  <button data-v="lab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg><span>Lab</span></button>
+  <button data-v="taller"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Taller</span></button>
+  <button data-v="cerebro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><line x1="9.5" y1="10" x2="6.5" y2="7.5"/><line x1="14.5" y1="10" x2="17.5" y2="7.5"/><line x1="9.5" y1="14" x2="6.5" y2="16.5"/><line x1="14.5" y1="14" x2="17.5" y2="16.5"/></svg><span>Segundo Cerebro</span></button>
+  <button data-v="mipc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Sala MI PC</span></button>
+  <div class="grupo">Sistema</div>
+  <button data-v="config"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Config y Bóveda</span></button>
+ </nav>
+ <div class="estado-app"><b>v2.2 en copia · pliegue Katana</b><br>Núcleo 3D JARVIS + Sede Pixel + Segundo Cerebro + Puente Android.<br>Nada se publica ni gasta sin «va».</div>
+</aside>
+
+<div id="scrim"></div>
+<main>
+<header class="top">
+ <button id="btnMenu" aria-label="Abrir menú izquierdo" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg><span>Menú</span></button>
+ <h1 id="titulo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/><circle cx="12" cy="12" r="3"/></svg><span>Centro</span></h1>
+ <span class="pill">versión <b>v2.2</b></span>
+ <span class="pill" id="micPill"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg> <b id="micHeaderTag" class="ok">Mic OFF (§12b)</b></span>
+ <span class="pill">freno: <b class="amar">«va» de Luis</b></span>
+ <button type="button" class="accion primario" id="btnInstallPwa" style="display:none;margin-left:auto" aria-label="Instalar Web App A.R.I.A.">Instalar App</button>
+ <div class="sub">Edición Web App (PWA) · Menú izquierdo (#074) · Núcleo 3D reactivo + Sede Pixel + Segundo Cerebro · Funciona offline sin APK</div>
+</header>
+
+<!-- CENTRO JARVIS -->
+<section class="vista on" id="v-centro">
+ <div class="centro-hero">
+  <div class="nucleo-zona" aria-label="Núcleo holográfico 3D de A.R.I.A.">
+   <canvas id="core3d"></canvas>
+   <div class="core-hud-top">
+    <span class="core-pill"><span class="core-dot" id="coreDot"></span><span id="coreStateBadge">Reposo</span></span>
+    <span class="core-pill" id="coreRmsBadge">RMS 0.04</span>
+   </div>
+   <div class="core-hud-bottom">
+    <div class="core-speech" id="coreSpeechLine">«Sistemas listos, Luis. Toca el núcleo, escribe una orden o prueba la voz.»</div>
+    <div class="core-states" role="group" aria-label="Estado visual del núcleo 3D">
+     <button type="button" class="on" data-core-state="reposo">Reposo</button>
+     <button type="button" data-core-state="escuchando">Escuchar</button>
+     <button type="button" data-core-state="pensando">Pensar</button>
+     <button type="button" data-core-state="hablando">Hablar</button>
+    </div>
+   </div>
+  </div>
+  <div class="card">
+   <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/><circle cx="12" cy="12" r="3"/></svg> Comando y Voz A.R.I.A.</h3>
+   <p>Escribe un comando o inicia una interacción de voz. Si no hay servidor remoto conectado, responde el enrutador local seguro sin ejecutar nada en tu PC.</p>
+   <div class="orden">
+    <input id="orden" placeholder="Ej.: abre sede, lab, segundo cerebro, mi pc…" aria-label="Orden para A.R.I.A.">
+    <button class="accion primario" id="bOrden" aria-label="Enviar orden"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>Enviar</span></button>
+   </div>
+   <div id="respuesta"></div>
+   <div class="fila">
+    <button class="accion primario" id="btn-open-voice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg><span>Voz / Simular habla</span></button>
+    <button class="accion" id="btn-composer-voice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg><span>Dictar / RMS</span></button>
+    <button class="accion" data-ir="sede"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/><line x1="3" y1="12" x2="21" y2="12"/></svg><span>Ver Sede pixel</span></button>
+    <button class="accion" data-ir="cerebro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><line x1="9.5" y1="10" x2="6.5" y2="7.5"/><line x1="14.5" y1="10" x2="17.5" y2="7.5"/><line x1="9.5" y1="14" x2="6.5" y2="16.5"/><line x1="14.5" y1="14" x2="17.5" y2="16.5"/></svg><span>Segundo Cerebro</span></button>
+   </div>
+   <p><span class="tag ok">§12b Mic OFF por defecto</span> <span class="tag azul">WebGL/3D 60 FPS</span> <span class="tag amar">espera «va» para acciones externas</span></p>
+  </div>
+ </div>
+ <div class="grid" style="margin-top:12px">
+  <div class="card"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg> Lab — Muse</h3><p>Verifica antes de afirmar. DWIGHT califica, ningún eje bajo 8 y captura real inspeccionada.</p><span class="tag azul">gate ≥ 8</span><span class="tag">ojo de Luis manda</span></div>
+  <div class="card"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Taller — Gemini</h3><p>Construcción modular y builds APK/PC por el puente compartido en copia aislada.</p><span class="tag azul">puente ~30 min</span><span class="tag">máx. 2 rebotes</span></div>
+  <div class="card"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><line x1="9.5" y1="10" x2="6.5" y2="7.5"/><line x1="14.5" y1="10" x2="17.5" y2="7.5"/><line x1="9.5" y1="14" x2="6.5" y2="16.5"/><line x1="14.5" y1="14" x2="17.5" y2="16.5"/></svg> Segundo Cerebro</h3><p>Fusión completa Árbol Multiversal + Galaxia Cósmica con [[WikiLinks]] y memoria persistente.</p><span class="tag ok">activo en pestaña</span></div>
+  <div class="card"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> Sala MI PC</h3><p>Estado honesto por entorno: producción, pruebas y staging sin inventar conectividad.</p><span class="tag mal">producción</span><span class="tag ok">pruebas</span><span class="tag amar">staging</span></div>
+ </div>
+</section>
+
+<!-- SEDE PIXEL -->
+<section class="vista" id="v-sede">
+ <div class="pulso-sede">
+  <span class="pill">Clima: <b>Mañana clara</b></span>
+  <span class="pill">Puente: <b>revisión ~30 min</b></span>
+  <span class="pill">Roles: <b class="ok">8/8 activos</b></span>
+  <span class="pill">Seguridad: <b class="ok">0 secretos · offline</b></span>
+ </div>
+ <div class="fila">
+  <button class="accion" id="bPausa"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pausa</span></button>
+  <button class="accion" id="bVel">Velocidad ×1</button>
+  <button class="accion" id="bBurb">Burbujas: Inteligente</button>
+  <button class="accion" id="bZoom"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg><span>Zoom 390px</span></button>
+  <button class="accion" id="bJunta">Junta en la Sala del «va»</button>
+ </div>
+ <div class="sede-wrap">
+  <canvas id="cv" width="960" height="600" aria-label="Mapa interactivo de la Sede Pixel A.R.I.A."></canvas>
+  <section id="ficha" aria-live="polite">
+   <div id="fichaBody"><b>Toca un rol en la Sede.</b><br>Cada sala tiene mobiliario propio y burbujas sin encimarse. Todo espera el «va» de Luis.</div>
+   <div class="roles-rapidos" id="rolesRapidos" aria-label="Selección rápida de roles"></div>
+  </section>
+ </div>
+</section>
+
+<!-- LAB -->
+<section class="vista" id="v-lab">
+ <div class="grid">
+  <div class="card"><h3>DWIGHT · gate de calidad</h3><p>Anti-slop primero, luego puntaje. Si un eje baja de 8, regresa a forja. El ojo de Luis manda sobre cualquier nota.</p>
+   <span class="tag azul">gate ≥ 8</span><span class="tag">R11 medible</span><span class="tag">similitud 90%</span></div>
+  <div class="card"><h3>En verificación / candidatos</h3><ul>
+   <li>#123 v3 feedback de golpe — ruido e impacto, espera ojo/oído</li>
+   <li>#128 mapa FORJA vs Agent Skills — espera ojo</li>
+   <li>#131 pirámide Force — espera ojo</li>
+   <li>#134 mapa radar — Lyria 4 primera prueba a $0</li>
+   <li>#136-D v2.1 Sede pixel — pliegue en copia, espera ojo/«va»</li></ul></div>
+  <div class="card"><h3>Reglas del Lab</h3><ul>
+   <li>Verificar antes de afirmar; sin inventar precios ni fechas</li>
+   <li>Copia distinta siempre; original intacto</li>
+   <li>Seguridad, privacidad y derechos en todo proyecto</li>
+   <li>Lo terminado se comparte con Gemini por el puente</li></ul></div>
+ </div>
+</section>
+
+<!-- TALLER -->
+
+<!-- TALLER -->
+<section class="vista" id="v-taller">
+ <div class="grid">
+  <div class="card"><h3>Gemini construye</h3><p>Implementación pesada y builds. Flujo: Gemini construye → Muse verifica → DWIGHT califica → Luis decide con su «va».</p>
+   <span class="tag azul">puente Drive</span><span class="tag">hop máx. 2</span></div>
+  <div class="card"><h3>Últimas entregas</h3><ul>
+   <li>THE LAST SHELTER Fase 2 v0.3.0 — 8,8 técnico; jugabilidad espera prueba de Luis</li>
+   <li>#129 Kit Forjadores v2.3 — adoptado en copia, nada al Manual</li>
+   <li>#132 one-shot Dungeon Call — «La campana que no suena»</li>
+   <li>#136-D pliegue v2.1 — Sede pixel anti-colisión y mobiliario por sala</li></ul></div>
+  <div class="card"><h3>Frenos del Taller</h3><ul>
+   <li>Un «va» citado que no consta no se adopta</li>
+   <li>Nada se publica, gasta ni instala sin «va» explícito</li>
+   <li>Sin secretos ni llaves en el puente</li></ul></div>
+ </div>
+</section>
+
+<!-- SEGUNDO CEREBRO -->
+
+<!-- SEGUNDO CEREBRO FUSIÓN #104/#105 -->
+<section class="vista" id="v-cerebro">
+ <div class="sc-shell" id="scShell">
+  <div class="sc-head">
+   <div class="sc-orb"></div>
+   <div>
+    <h3 style="margin:0;font-size:17px">SEGUNDO <b style="color:#4ade80">CEREBRO</b> · <span id="scModeName" style="color:#fbbf24">PORTADA</span></h3>
+    <div id="scModeSub" style="font-size:12px;color:#8fd0a4">Árbol multiversal: tronco y ramas luminosas son las líneas de tiempo, cada fruto una nota.</div>
+   </div>
+   <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" id="scVPortada" class="sc-btn on">Portada · Árbol</button>
+    <button type="button" id="scVTrabajo" class="sc-btn">Trabajo · Cósmico</button>
+   </div>
+  </div>
+  <div class="sc-grid">
+   <div class="sc-panel">
+    <h4>Notas</h4>
+    <input id="scQ" placeholder="Buscar nota…" aria-label="Buscar nota">
+    <div id="scList" style="margin-top:8px;max-height:220px;overflow-y:auto"></div>
+    <h4 style="margin-top:14px">Nota nueva</h4>
+    <input id="scNt" placeholder="Título">
+    <textarea id="scNb" rows="2" placeholder="Texto… enlaza con [[A.R.I.A.]]" style="margin:8px 0"></textarea>
+    <button type="button" id="scAdd" class="sc-btn" style="width:100%">Plantar / encender</button>
+   </div>
+   <div class="sc-panel">
+    <h4>Nota activa</h4>
+    <h3 id="scTitle" style="font-size:19px;color:#fef3c7;margin:0 0 6px"></h3>
+    <div id="scTags" style="font-size:11.5px;opacity:.8"></div>
+    <div id="scBody" style="white-space:pre-wrap;line-height:1.55;margin-top:10px;font-size:13.5px"></div>
+    <div class="sc-stats">
+     <div class="sc-stat"><b id="scSn">0</b><br>notas</div>
+     <div class="sc-stat"><b id="scSl">0</b><br>conexiones</div>
+     <div class="sc-stat"><b id="scSp">0</b><br>pulsos</div>
+    </div>
+   </div>
+   <div class="sc-panel">
+    <h4 id="scMapTitle">El Árbol de las Líneas</h4>
+    <div class="fila" id="scCosmicTools" style="display:none;margin:0 0 8px">
+     <button type="button" id="scVg" class="sc-btn on">Galaxia</button>
+     <button type="button" id="scVc" class="sc-btn">Cerebro</button>
+     <button type="button" id="scVz" class="sc-btn">Centrar</button>
+    </div>
+    <canvas id="scCv"></canvas>
+    <p id="scHint" style="margin:8px 0 0;font-size:12px;color:#8fd0a4">Toca un fruto luminoso para abrir su nota. Los pulsos viajan por las líneas.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- SALA MI PC -->
+<section class="vista" id="v-mipc">
+ <div class="grid">
+  <div class="card"><h3>Servidores · color con etiqueta</h3>
+   <div class="servidor"><div class="luz rojo"></div><p><b>Producción — rojo.</b> El servidor real de Luis. Aún no conectado: falta instalar v34 con su llave.</p></div>
+   <div class="servidor"><div class="luz verde"></div><p><b>Pruebas — verde.</b> Copias y candidatos. Aquí vive esta app #136-D v2.1.</p></div>
+   <div class="servidor"><div class="luz amarillo"></div><p><b>Staging — amarillo.</b> Casi listo, espera ojo y «va» final.</p></div></div>
+  <div class="card"><h3>PC de Luis</h3><ul>
+   <li>Ryzen 5 8600G · RTX 2060 6 GB · 32 GB DDR5-6000</li>
+   <li>B650 EAGLE AX · SSD NVMe 512 GB · fuente 650 W Gold</li>
+   <li>Sin Python: instalador de un clic que lo descarga si falta</li>
+   <li>Meta: A.R.I.A. autoarrancando con Windows</li></ul></div>
+  <div class="card"><h3>Para instalar de verdad</h3><ul>
+   <li>1. AI Studio → API key en proyecto nuevo</li>
+   <li>2. Instalar la build actual en su PC</li>
+   <li>3. Pegar la llave en Lab → «Probar llave»</li>
+   <li>Si vuelve el 403, el problema no es el proyecto</li></ul>
+   <span class="tag amar">con Luis presente</span></div>
+ </div>
+</section>
+
+<!-- CONFIG -->
+
+<!-- CONFIG Y BÓVEDA -->
+<section class="vista" id="v-config">
+ <div class="grid">
+  <div class="card">
+   <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Bóveda Cifrada Android &amp; Cloud Run</h3>
+   <p id="vault-status-sub" style="color:var(--mut);font-size:12.5px">Sin configurar · Modo local seguro</p>
+   <input id="input-cloudrun-url" class="vault-input" placeholder="https://aria-api-...run.app" aria-label="URL de Cloud Run">
+   <input id="input-session-token" class="vault-input" type="password" placeholder="Token de sesión (mínimo 16 caracteres)" aria-label="Token de sesión">
+   <button type="button" class="accion primario" id="btn-save-vault">Guardar en Bóveda AES-256-GCM</button>
+   <div class="fila" style="margin-top:10px">
+    <button type="button" class="accion" id="m4-drive-connect-btn">Vincular Google Drive OAuth</button>
+   </div>
+   <p id="m4-drive-status" style="color:var(--mut);font-size:12px;margin:4px 0 0">Requiere APK Android + Cloud Run configurado</p>
+  </div>
+
+  <div class="card">
+   <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg> Audio Live &amp; Privacidad (§12b)</h3>
+   <div class="switch">
+    <div>Micrófono físico<small id="m4-mic-status">Apagado por defecto (§12b · 0 audio guardado)</small></div>
+    <button type="button" class="accion" id="m4-mic-toggle-btn">Activar</button>
+   </div>
+   <div class="switch">
+    <div>Modo de captura<small id="m4-voice-mode-label">Push-to-Talk (seguro)</small></div>
+    <button type="button" class="accion" id="m4-voice-mode-btn">Cambiar modo</button>
+   </div>
+   <div class="switch">
+    <div>Interruptor de emergencia<small id="kill-status-label">Listo · corta captura y sesiones al instante</small></div>
+    <button type="button" class="accion peligro" id="btn-kill-switch">Kill Switch</button>
+   </div>
+  </div>
+
+    <div class="card">
+   <h3>Web App Instalable (PWA · sin APK)</h3>
+   <p id="pwa-install-status" style="color:var(--mut);font-size:12.5px">Listo para modo offline cuando se sirve por HTTPS o localhost.</p>
+   <div class="fila">
+    <button type="button" class="accion primario" id="btnInstallPwaConfig">Instalar en pantalla de inicio</button>
+    <button type="button" class="accion" id="btnCheckSw">Estado offline</button>
+   </div>
+   <ul style="margin-top:8px;font-size:12.5px;color:var(--mut)">
+    <li><b>Android Chrome:</b> menú ⋮ → «Instalar app» o «Agregar a pantalla principal».</li>
+    <li><b>iPhone Safari:</b> Compartir → «Agregar a inicio».</li>
+    <li><b>Privacidad §12b:</b> el micrófono web solo se activa si lo enciendes aquí; 0 audio guardado o enviado.</li>
+   </ul>
+  </div>
+
+  <div class="card">
+   <h3>Frenos · siempre con «va»</h3>
+   <div class="switch"><div>Gastar dinero<small>Nunca sin OK de Luis</small></div><button class="tog" aria-label="Gastar dinero"></button></div>
+   <div class="switch"><div>Publicar en su nombre<small>Tarjeta de aprobación en el momento</small></div><button class="tog" aria-label="Publicar"></button></div>
+   <div class="switch"><div>Borrar algo<small>Siempre preguntar primero</small></div><button class="tog" aria-label="Borrar"></button></div>
+   <div class="switch"><div>Construir e investigar<small>Autorización permanente</small></div><button class="tog on" aria-label="Construir"></button></div>
+   <h3 style="margin-top:14px">Tema visual</h3>
+   <div class="theme-swatches">
+    <button type="button" class="theme-swatch on" data-theme-pick="jarvis"><span class="swatch-dot" style="background:#35b6ff"></span>JARVIS</button>
+    <button type="button" class="theme-swatch" data-theme-pick="hextech"><span class="swatch-dot" style="background:#c9973f"></span>Hextech</button>
+    <button type="button" class="theme-swatch" data-theme-pick="forja"><span class="swatch-dot" style="background:#ff7a17"></span>Forja</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer>© 2026 Force Studios. Todos los derechos reservados. A.R.I.A. Móvil v2.2 (Fusión Katana sobre #136-D + Segundo Cerebro #104/#105 + Núcleo 3D + Puente AriaNative).</footer>
+</main>
+</div>
+
+<!-- Overlay Voz -->
+<div id="voice-overlay" role="dialog" aria-modal="true" aria-label="Canal de voz A.R.I.A.">
+ <div class="voice-modal">
+  <h3 style="margin:0 0 6px;color:var(--azul)">Canal de Voz A.R.I.A.</h3>
+  <p id="voice-state" style="font-size:13px;color:var(--mut);margin:0 0 10px">En espera · §12b Mic OFF por defecto</p>
+  <p id="voice-transcript" style="background:var(--panel-2);border:1px solid var(--borde);border-radius:10px;padding:10px;font-size:13.5px;min-height:54px">«Toca Hablar o prueba un comando rápido.»</p>
+  <div class="fila" style="justify-content:center">
+   <button type="button" class="accion primario" id="btn-voice-toggle">Simular voz en vivo</button>
+   <button type="button" class="accion" data-voice-cmd="brief">Resumen de pendientes</button>
+   <button type="button" class="accion" data-voice-cmd="sede">Estado de Sede</button>
+   <button type="button" class="accion" id="btn-close-voice">Cerrar</button>
+  </div>
+ </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+/* ===== Utilidades & Menú Drawer (#074) ===== */
+const $ = id => document.getElementById(id);
+function showToast(msg){
+  const el=$('toast'); if(!el)return;
+  el.textContent=msg; el.classList.add('on');
+  clearTimeout(showToast._t);
+  showToast._t=setTimeout(()=>el.classList.remove('on'),2800);
+}
+
+const TITULOS={centro:'Centro',sede:'Sede pixel',lab:'Lab',taller:'Taller',cerebro:'Segundo Cerebro',mipc:'Sala MI PC',config:'Config y Bóveda'};
+const aside=document.querySelector('aside'), scrim=$('scrim'), btnMenu=$('btnMenu'), mainEl=document.querySelector('main');
+
+function menu(abrir){
+  aside.classList.toggle('abierto',abrir);
+  scrim.classList.toggle('on',abrir);
+  btnMenu.setAttribute('aria-expanded',String(abrir));
+  if('inert' in mainEl) mainEl.inert = abrir;
+}
+btnMenu.onclick=()=>menu(!aside.classList.contains('abierto'));
+scrim.onclick=()=>menu(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aside.classList.contains('abierto'))menu(false);});
+
+function ir(v){
+  if(!TITULOS[v])v='centro';
+  document.querySelectorAll('#nav button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  document.querySelectorAll('.vista').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  const titleSpan=$('titulo').querySelector('span');
+  if(titleSpan)titleSpan.textContent=TITULOS[v];
+  if(v==='sede'){layoutSede();dibujar();}
+  if(v==='cerebro'&&window.__scRelayout)window.__scRelayout();
+  menu(false);
+}
+document.querySelectorAll('#nav button[data-v]').forEach(b=>b.onclick=()=>ir(b.dataset.v));
+document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
+document.querySelectorAll('.tog').forEach(t=>t.onclick=()=>t.classList.toggle('on'));
+
+/* ===== Temas visuales ===== */
+function setTheme(name){
+  document.documentElement.setAttribute('data-theme', name);
+  document.querySelectorAll('.theme-swatch').forEach(b=>b.classList.toggle('on', b.dataset.themePick===name));
+}
+document.querySelectorAll('.theme-swatch').forEach(btn=>btn.addEventListener('click',()=>setTheme(btn.dataset.themePick)));
+
+/* ===== Núcleo 3D Reactivo JARVIS ===== */
+const coreCanvas=$('core3d'), cCtx=coreCanvas.getContext('2d');
+let coreState='reposo', simRms=0.04, rotX=0.35, rotY=0.25, coreDrag=false, lastCX=0, lastCY=0;
+const CORE_MSGS={
+  reposo:'«Núcleo estable en espera. Micrófono apagado (§12b).»',
+  escuchando:'«Escuchando tu comando, Luis… modulando anillos al nivel de voz.»',
+  pensando:'«Consultando Segundo Cerebro y estado de Forjadores en Sede Pixel…»',
+  hablando:'«Listo, Luis: 6 salas operativas, Segundo Cerebro activo y Bóveda protegida.»'
+};
+function setCoreState(st){
+  coreState=st;
+  document.documentElement.setAttribute('data-orb-state', st);
+  document.querySelectorAll('[data-core-state]').forEach(b=>b.classList.toggle('on',b.dataset.coreState===st));
+  const map={reposo:'Reposo',escuchando:'Escuchando',pensando:'Pensando',hablando:'Hablando'};
+  $('coreStateBadge').textContent=map[st]||st;
+  $('coreSpeechLine').textContent=CORE_MSGS[st]||'';
+  $('coreDot').style.background=st==='pensando'?'#d4a24c':(st==='hablando'?'#22c55e':'#35b6ff');
+}
+document.querySelectorAll('[data-core-state]').forEach(b=>b.onclick=()=>setCoreState(b.dataset.coreState));
+coreCanvas.addEventListener('pointerdown',e=>{coreDrag=true;lastCX=e.clientX;lastCY=e.clientY;coreCanvas.setPointerCapture(e.pointerId);});
+coreCanvas.addEventListener('pointermove',e=>{if(!coreDrag)return;rotY+=(e.clientX-lastCX)*0.01;rotX+=(e.clientY-lastCY)*0.01;lastCX=e.clientX;lastCY=e.clientY;});
+coreCanvas.addEventListener('pointerup',()=>{coreDrag=false;});
+
+function resizeCore(){
+  const r=coreCanvas.getBoundingClientRect(); if(r.width<10)return;
+  const d=Math.min(2,window.devicePixelRatio||1);
+  coreCanvas.width=Math.round(r.width*d); coreCanvas.height=Math.round(r.height*d);
+  cCtx.setTransform(d,0,0,d,0,0);
+}
+window.addEventListener('resize',resizeCore); resizeCore();
+function rot3(p,ax,ay,az){
+  let [x,y,z]=p;
+  let cy=Math.cos(ay),sy=Math.sin(ay); let nx=x*cy+z*sy,nz=-x*sy+z*cy; x=nx;z=nz;
+  let cx=Math.cos(ax),sx=Math.sin(ax); let ny=y*cx-z*sx; nz=y*sx+z*cx; y=ny;z=nz;
+  let cz=Math.cos(az),sz=Math.sin(az); return [x*cz-y*sz,x*sz+y*cz,z];
+}
+const cVerts=[[0,-1.25,0],[0,1.25,0]];
+for(let i=0;i<6;i++){const a=i*Math.PI/3;cVerts.push([Math.cos(a)*0.72,-0.26,Math.sin(a)*0.72],[Math.cos(a+Math.PI/6)*0.82,0.28,Math.sin(a+Math.PI/6)*0.82]);}
+const cFaces=[];
+for(let i=0;i<6;i++){const u1=2+i*2,u2=2+((i+1)%6)*2,l1=3+i*2,l2=3+((i+1)%6)*2;cFaces.push([0,u1,u2],[1,l2,l1],[u1,l1,u2],[u2,l1,l2]);}
+const cPts=Array.from({length:36},(_,i)=>({a:(i/36)*Math.PI*2,r:0.95+(i%5)*0.14,y:((i%7)-3)*0.18,sp:0.5+(i%4)*0.24}));
+let ct0=performance.now();
+function drawCore(now){
+  const t=(now-ct0)*0.001;
+  const extRms=(typeof window.__ariaLiveRms==='number'&&window.__ariaLiveRms>0.01)?window.__ariaLiveRms:0;
+  const tgt = extRms>0 ? Math.min(1,extRms*1.8) :
+    coreState==='hablando'?(0.38+0.44*Math.abs(Math.sin(t*9.5)*Math.cos(t*3.7))):
+    coreState==='escuchando'?(0.24+0.26*Math.abs(Math.sin(t*6.2))):
+    coreState==='pensando'?(0.18+0.12*Math.sin(t*4.5)):(0.04+0.03*Math.sin(t*2));
+  simRms+=(tgt-simRms)*0.16;
+  $('coreRmsBadge').textContent='RMS '+simRms.toFixed(2);
+  if(!coreDrag){
+    rotY += coreState==='pensando'?0.025:coreState==='hablando'?0.017:coreState==='escuchando'?0.012:0.007;
+    rotX += (0.34-rotX)*0.02;
+  }
+  const r=coreCanvas.getBoundingClientRect();
+  if(r.width>10&&r.height>10){
+    if(Math.abs(coreCanvas.width-r.width*(Math.min(2,devicePixelRatio||1)))>4)resizeCore();
+    const W=r.width,H=r.height,cx=W*0.5,cy=H*0.42,scale=Math.min(W,H)*(0.26+simRms*0.04);
+    cCtx.clearRect(0,0,W,H);
+    const rgb=coreState==='pensando'?'212,162,76':coreState==='hablando'?'56,210,255':'53,182,255';
+    const g=cCtx.createRadialGradient(cx,cy,4,cx,cy,scale*(1.7+simRms*0.75));
+    g.addColorStop(0,`rgba(230,247,255,${0.25+simRms*0.35})`);
+    g.addColorStop(0.45,`rgba(${rgb},${0.16+simRms*0.22})`);
+    g.addColorStop(1,'rgba(6,11,20,0)');
+    cCtx.fillStyle=g;cCtx.fillRect(0,0,W,H);
+    const wc=coreState==='reposo'?1:3;
+    for(let w=0;w<wc;w++){
+      const ph=((t*(coreState==='hablando'?1.5:0.8)+w/wc)%1);
+      cCtx.beginPath();cCtx.arc(cx,cy,scale*(0.85+ph*(0.75+simRms*0.8)),0,Math.PI*2);
+      cCtx.strokeStyle=`rgba(${rgb},${(1-ph)*(0.15+simRms*0.38)})`;cCtx.lineWidth=1.3;cCtx.stroke();
+    }
+    const rings=[
+      {rad:1.35+simRms*0.14,ax:rotX+0.7,ay:rotY*1.4,az:t*0.4,col:'rgba(212,162,76,0.78)',lw:2},
+      {rad:1.54+simRms*0.2,ax:-rotX+1.1,ay:-rotY*1.1,az:-t*0.55,col:'rgba(53,182,255,0.65)',lw:1.5},
+      {rad:1.70+simRms*0.1,ax:rotX*0.5-0.5,ay:rotY*0.8,az:t*0.25,col:'rgba(255,122,23,0.45)',lw:1.2}
+    ];
+    for(const rg of rings){
+      cCtx.beginPath();
+      for(let i=0;i<=60;i++){
+        const a=i/60*Math.PI*2,p=rot3([Math.cos(a)*rg.rad,Math.sin(a)*rg.rad,0],rg.ax,rg.ay,rg.az);
+        const ps=3.6/(3.6-p[2]),sx=cx+p[0]*scale*ps,sy=cy+p[1]*scale*ps;
+        if(i===0)cCtx.moveTo(sx,sy);else cCtx.lineTo(sx,sy);
+      }
+      cCtx.strokeStyle=rg.col;cCtx.lineWidth=rg.lw;cCtx.stroke();
+    }
+    const pulse=1+simRms*0.18;
+    const proj=cVerts.map(v=>{
+      const p=rot3([v[0]*pulse,v[1]*pulse,v[2]*pulse],rotX,rotY,Math.sin(t*0.7)*0.08),ps=3.8/(3.8-p[2]);
+      return{x:cx+p[0]*scale*ps,y:cy+p[1]*scale*ps,z:p[2],p};
+    });
+    const sorted=cFaces.map(f=>{
+      const a=proj[f[0]],b=proj[f[1]],c=proj[f[2]];
+      const ux=b.p[0]-a.p[0],uy=b.p[1]-a.p[1],uz=b.p[2]-a.p[2];
+      const vx=c.p[0]-a.p[0],vy=c.p[1]-a.p[1],vz=c.p[2]-a.p[2];
+      let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz)||1;
+      return{a,b,c,z:(a.z+b.z+c.z)/3,l:Math.max(0.18,Math.abs((nx/nl)*0.35-(ny/nl)*0.55+(nz/nl)*0.75))};
+    }).sort((m,n)=>m.z-n.z);
+    for(const f of sorted){
+      cCtx.beginPath();cCtx.moveTo(f.a.x,f.a.y);cCtx.lineTo(f.b.x,f.b.y);cCtx.lineTo(f.c.x,f.c.y);cCtx.closePath();
+      const lum=Math.round(145+f.l*105),al=0.28+f.l*0.34+simRms*0.16;
+      cCtx.fillStyle=coreState==='pensando'?`rgba(${Math.min(255,lum+30)},${Math.round(lum*0.84)},90,${al})`:`rgba(${Math.round(lum*0.32)},${Math.min(255,Math.round(lum*0.85))},255,${al})`;
+      cCtx.fill();cCtx.strokeStyle=`rgba(224,247,255,${0.42+simRms*0.36})`;cCtx.lineWidth=1;cCtx.stroke();
+    }
+    const h=cCtx.createRadialGradient(cx,cy,1,cx,cy,scale*(0.28+simRms*0.14));
+    h.addColorStop(0,'#ffffff');h.addColorStop(0.5,'rgba(125,220,255,0.85)');h.addColorStop(1,'rgba(53,182,255,0)');
+    cCtx.fillStyle=h;cCtx.beginPath();cCtx.arc(cx,cy,scale*(0.28+simRms*0.14),0,Math.PI*2);cCtx.fill();
+    for(const pt of cPts){
+      const ang=pt.a+t*pt.sp*(1+simRms*1.8),p=rot3([Math.cos(ang)*pt.r,pt.y,Math.sin(ang)*pt.r],rotX*0.6,rotY*0.8,0),ps=3.6/(3.6-p[2]);
+      cCtx.fillStyle=p[2]>0?'rgba(212,162,76,0.9)':'rgba(53,182,255,0.6)';
+      cCtx.fillRect(cx+p[0]*scale*ps-1.5,cy+p[1]*scale*ps-1.5,3,3);
+    }
+  }
+  requestAnimationFrame(drawCore);
+}
+requestAnimationFrame(drawCore);
+window.__ariaCore3D={setState:setCoreState,getState:()=>coreState,get rms(){return simRms;}};
+
+/* ===== Orden local + AriaNative chat ===== */
+function mandar(){
+  const el=$('orden'), q=el.value.trim(); if(!q)return;
+  const t=q.toLowerCase();
+  let d='centro', msg='A.R.I.A.: Orden recibida en local. ';
+  if(t.includes('sede')||t.includes('pixel')){d='sede';msg+='Abriendo Sede pixel.';}
+  else if(t.includes('lab')||t.includes('muse')){d='lab';msg+='Abriendo Lab.';}
+  else if(t.includes('taller')||t.includes('gemini')){d='taller';msg+='Abriendo Taller.';}
+  else if(t.includes('cerebro')||t.includes('nota')||t.includes('árbol')){d='cerebro';msg+='Abriendo Segundo Cerebro.';}
+  else if(t.includes('pc')||t.includes('serv')){d='mipc';msg+='Abriendo Sala MI PC.';}
+  else if(t.includes('conf')||t.includes('bóveda')||t.includes('freno')){d='config';msg+='Abriendo Config y Bóveda.';}
+  else msg+='No hay servidor conectado; puedes navegar por salas o usar el Núcleo 3D.';
+  $('respuesta').textContent=msg;
+  setCoreState('pensando');
+  setTimeout(()=>{setCoreState('hablando'); $('coreSpeechLine').textContent='«'+msg+'»';},380);
+  setTimeout(()=>setCoreState('reposo'),3200);
+  if(d!=='centro')setTimeout(()=>ir(d),260);
+  if(window.AriaNative&&typeof window.AriaNative.sendChat==='function'){try{window.AriaNative.sendChat(q);}catch(e){}}
+}
+$('bOrden').onclick=mandar;
+$('orden').onkeydown=e=>{if(e.key==='Enter')mandar();};
+
+/* ===== Sede pixel v2.2 ===== */
+/* ===== Sede pixel v2.1 (pliegue sobre #136-D: mobiliario por sala + sprites + anti-colisión) ===== */
+const cv=document.getElementById('cv'),x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+let W=960,H=600;
+const SALAS=[
+ [0,0,0,0,'CENTRO · A.R.I.A.','#13293d','#35b6ff'],
+ [0,0,0,0,'LAB · pruebas','#223040','#5ad08a'],
+ [0,0,0,0,'TALLER · construcción','#2c223d','#ff7a17'],
+ [0,0,0,0,'SEGUNDO CEREBRO','#1b3529','#8affc1'],
+ [0,0,0,0,'SALA MI PC · servidor','#382022','#ff5a5a'],
+ [0,0,0,0,'SALA DEL «VA» · Luis','#382d16','#ffd75a']
+];
+const ROLES=[
+ ['A.R.I.A.',0,'#35b6ff','crown','Centro: coordino, espero tu «va»','CEO de operaciones de Force Studios: coordina salas y subagentes temporales. Estado: v34 en copia, falta instalar en la PC de Luis con su llave.'],
+ ['CEREBRO',3,'#8affc1','visor','Memoria guardada · fusión en copia','Guarda memoria y decide con A.R.I.A. Segundo Cerebro: fusión árbol/cósmico en copia, espera ojo/«va».'],
+ ['Muse',1,'#ff7a17','headset','Lab: verifico antes de afirmar','Laboratorio: verificación en vivo, pruebas, DWIGHT/PROBADOR y estrategia. Referencia #136 aprobada por Luis.'],
+ ['Gemini',2,'#7ab8ff','crest','Taller: pliegue v2.1 en copia','Construcción pesada y builds vía puente cada ~30 min. Nada se integra sin verificación y «va» de Luis.'],
+ ['DWIGHT',1,'#ff5a5a','glasses','Gate ≥8 · ningún eje bajo 8','@Escudo de calidad: si un eje baja de 8, regresa a forja. El ojo de Luis manda sobre el puntaje.'],
+ ['PROBADOR',1,'#ffb25e','goggles','Prueba real 390/768/1440','Mide movimiento, contención, colisión de burbujas y panel móvil ≤40%. Sin medición no hay PASS.'],
+ ['@Código',2,'#5ad0a0','cap','Código propio · 0 URLs externas','DÉDALO: implementa en copia distinta; original intacto hasta el «va» final.'],
+ ['@Escudo',4,'#ffd75a','shield','MI PC: rojo/verde/amarillo','Seguridad §12b/§12c: producción rojo, pruebas verde, staging amarillo, con etiqueta. Sin secretos ni llaves en pantalla.']
+];
+
+const P=ROLES.map((r,i)=>({
+ i,nombre:r[0],casa:r[1],color:r[2],acento:r[3],ticket:r[4],ficha:r[5],
+ px:0,py:0,tx:0,ty:0,espera:i*10,dir:1,paso:0,trabajando:false,burbuja:0
+}));
+
+let pausa=false,vel=1,junta=0,t=0,selIdx=0,modoBurbuja='inteligente';
+const MODOS_BURB=['inteligente','todas','ninguna'];
+
+function slotInicial(p){
+ const s=SALAS[p.casa];
+ const mismos=P.filter(q=>q.casa===p.casa);
+ const idx=mismos.indexOf(p),n=mismos.length;
+ const frac=(idx+1)/(n+1);
+ p.px=s[0]+Math.max(44,Math.min(s[2]-44,s[2]*frac));
+ p.py=s[1]+s[3]*0.66+(idx%2===0?-18:18);
+}
+
+function destino(p){
+ const s=SALAS[junta>0?5:p.casa];
+ const mismos=P.filter(q=>(junta>0?true:q.casa===p.casa));
+ const idx=mismos.indexOf(p);
+ if(junta>0){
+  const ang=(idx/P.length)*Math.PI*2;
+  const rx=Math.min(s[2]*0.34,92),ry=Math.min(s[3]*0.26,64);
+  p.tx=s[0]+s[2]/2+Math.cos(ang)*rx;
+  p.ty=s[1]+s[3]*0.58+Math.sin(ang)*ry;
+  return;
+ }
+ const minX=s[0]+42,maxX=s[0]+s[2]-42;
+ const minY=s[1]+104,maxY=s[1]+s[3]-56;
+ // Repartir zonas por miembro para reducir amontonamiento
+ const banda=(maxX-minX)/Math.max(1,mismos.length);
+ const bx0=minX+idx*banda,bx1=Math.min(maxX,bx0+banda);
+ p.tx=bx0+10+Math.random()*Math.max(12,(bx1-bx0)-20);
+ p.ty=minY+Math.random()*Math.max(16,(maxY-minY));
+}
+
+function layoutSede(){
+ const movil=innerWidth<700;
+ W=movil?640:960;H=movil?1060:600;
+ cv.width=W;cv.height=H;
+ const cols=movil?2:3,rows=movil?3:2;
+ const pad=18,gap=16;
+ const rw=(W-pad*2-(cols-1)*gap)/cols,rh=(H-pad*2-(rows-1)*gap)/rows;
+ SALAS.forEach((s,i)=>{
+  s[0]=Math.round(pad+(i%cols)*(rw+gap));
+  s[1]=Math.round(pad+Math.floor(i/cols)*(rh+gap));
+  s[2]=Math.round(rw);s[3]=Math.round(rh);
+ });
+ P.forEach(p=>{
+  const s=SALAS[junta>0?5:p.casa];
+  if(!p.px||p.px<s[0]+20||p.px>s[0]+s[2]-20||p.py<s[1]+80||p.py>s[1]+s[3]-30){slotInicial(p);}
+  destino(p);
+ });
+}
+
+/* Botones rápidos de roles en la ficha */
+const rr=document.getElementById('rolesRapidos');
+P.forEach((p,i)=>{
+ const b=document.createElement('button');
+ b.textContent=p.nombre;
+ b.onclick=()=>seleccionarRol(i);
+ rr.appendChild(b);
+});
+function seleccionarRol(i){
+ selIdx=i;
+ const p=P[i];
+ p.burbuja=360;
+ document.getElementById('fichaBody').innerHTML=
+  '<div class="ficha-head"><span class="dot" style="background:'+p.color+'"></span><b>'+p.nombre+'</b> · '+SALAS[p.casa][4]+'</div>'+
+  p.ficha+'<br><span class="tag">🎫 '+p.ticket+'</span><span class="tag amar">freno: «va» de Luis</span>';
+ [...rr.children].forEach((b,j)=>b.classList.toggle('on',j===i));
+ if(document.getElementById('v-sede').classList.contains('on'))dibujar();
+}
+
+/* Mobiliario pixel-art único por sala */
+function drawRoomFurniture(s,idx){
+ const [rx,ry,rw,rh]=s;
+ if(idx===0){
+  // CENTRO: Consola de mando superior + retícula holográfica + Núcleo cristalino
+  x.fillStyle='#0d1d2b';x.fillRect(rx+24,ry+38,rw-48,26);
+  x.strokeStyle='#35b6ff88';x.lineWidth=2;x.strokeRect(rx+24,ry+38,rw-48,26);
+  for(let k=0;k<4;k++){
+   const sx=rx+34+k*((rw-88)/3);
+   x.fillStyle=k%2===0?'#35b6ff':'#c9973f';
+   x.fillRect(sx,ry+44,24,10);
+   x.fillStyle='#bfeaff';x.fillRect(sx+3,ry+47,12,4);
+  }
+  const cx=rx+rw/2,cy=ry+rh*0.58+Math.sin(t/26)*3;
+  x.fillStyle='#00000066';x.beginPath();x.ellipse(cx,ry+rh-36,38,9,0,0,Math.PI*2);x.fill();
+  x.strokeStyle='#c9973f';x.lineWidth=3.5;x.beginPath();x.ellipse(cx,cy+2,52,15,0,0,Math.PI*2);x.stroke();
+  // Partículas orbitando
+  const ox=cx+Math.cos(t/22)*50,oy=cy+2+Math.sin(t/22)*14;
+  x.fillStyle='#ffd75a';x.fillRect(Math.round(ox)-2,Math.round(oy)-2,5,5);
+  // Cristal hexagonal
+  x.fillStyle='#35b6ff';x.beginPath();
+  x.moveTo(cx,cy-36);x.lineTo(cx+22,cy-12);x.lineTo(cx+16,cy+28);x.lineTo(cx-16,cy+28);x.lineTo(cx-22,cy-12);x.closePath();x.fill();
+  x.fillStyle='#ccefff';x.beginPath();
+  x.moveTo(cx,cy-36);x.lineTo(cx+8,cy-8);x.lineTo(cx,cy+28);x.lineTo(cx-10,cy-10);x.closePath();x.fill();
+  x.strokeStyle='#ff7a17';x.lineWidth=2;x.beginPath();x.moveTo(cx-7,cy-16);x.lineTo(cx+5,cy-2);x.lineTo(cx-3,cy+15);x.stroke();
+ } else if(idx===1){
+  // LAB: Bancos de prueba con monitores PASS y consola Gate >= 8
+  for(let k=0;k<2;k++){
+   const bx=rx+18+k*(rw/2-12),bw=rw/2-26;
+   x.fillStyle='#0005';x.fillRect(bx+3,ry+43,bw,30);
+   x.fillStyle='#3f4e5e';x.fillRect(bx,ry+40,bw,28);
+   x.fillStyle='#142634';x.fillRect(bx+6,ry+44,bw-12,14);
+   x.fillStyle=(t+k*30)%90<60?'#5ad08a':'#ffd75a';
+   x.fillRect(bx+10,ry+48,18,6);
+   x.fillStyle='#9fd8ff';x.fillRect(bx+34,ry+48,Math.max(12,bw-50),4);
+  }
+  // Cinta preventiva sutil inferior
+  x.fillStyle='#ffd75a33';x.fillRect(rx+16,ry+rh-26,rw-32,8);
+  x.fillStyle='#5ad08a';x.font='bold 10px monospace';x.textAlign='right';
+  x.fillText('GATE ≥8 PASS',rx+rw-12,ry+rh-10);
+ } else if(idx===2){
+  // TALLER: Mesa de planos + racks de compilación
+  x.fillStyle='#0005';x.fillRect(rx+21,ry+43,rw-42,32);
+  x.fillStyle='#543e2d';x.fillRect(rx+18,ry+40,rw-36,30);
+  // Plano azul Hextech sobre la mesa
+  x.fillStyle='#1d5a8a';x.fillRect(rx+28,ry+45,rw*0.42,20);
+  x.strokeStyle='#bfeaff';x.lineWidth=1;x.strokeRect(rx+32,ry+48,rw*0.42-8,14);
+  // Monitor de build a la derecha
+  const mx=rx+rw-78;
+  x.fillStyle='#14101c';x.fillRect(mx,ry+45,48,20);
+  x.fillStyle='#ff7a17';x.fillRect(mx+5,ry+50,14+Math.round((t%40)/2),5);
+  x.fillStyle='#5ad0a0';x.fillRect(mx+5,ry+58,28,3);
+ } else if(idx===3){
+  // SEGUNDO CEREBRO: Estanterías de memoria + nodo central
+  for(let k=0;k<3;k++){
+   const sx=rx+18+k*((rw-36)/3),sw=(rw-52)/3;
+   x.fillStyle='#2a3f34';x.fillRect(sx,ry+38,sw,28);
+   x.fillStyle='#8affc1';x.fillRect(sx+5,ry+43,sw-10,4);
+   x.fillStyle='#c9973f';x.fillRect(sx+5,ry+51,sw-14,4);
+   x.fillStyle='#35b6ff';x.fillRect(sx+5,ry+59,sw-8,3);
+  }
+  // Líneas sinápticas suaves en el piso
+  const cx=rx+rw/2,cy=ry+rh-36;
+  x.strokeStyle='#8affc133';x.lineWidth=1.5;
+  x.beginPath();x.moveTo(cx,cy);x.lineTo(rx+42,ry+72);x.moveTo(cx,cy);x.lineTo(rx+rw-42,ry+72);x.stroke();
+  x.fillStyle='#173a26';x.beginPath();x.arc(cx,cy,15,0,Math.PI*2);x.fill();
+  x.strokeStyle='#8affc1';x.lineWidth=2;x.stroke();
+ } else if(idx===4){
+  // SALA MI PC: 3 Racks de servidores con color real por entorno (Rojo, Verde, Amarillo)
+  const envs=[['PROD','#ff5a5a'],['TEST','#5ad08a'],['STAG','#ffd75a']];
+  const rW=Math.min(72,(rw-52)/3);
+  envs.forEach((ev,k)=>{
+   const sx=rx+16+k*(rW+10);
+   x.fillStyle='#0006';x.fillRect(sx+3,ry+41,rW,40);
+   x.fillStyle='#231c1e';x.fillRect(sx,ry+38,rW,38);
+   x.strokeStyle='#5a4545';x.lineWidth=1.5;x.strokeRect(sx,ry+38,rW,38);
+   // Ranuras de rack
+   x.fillStyle='#120e0f';x.fillRect(sx+5,ry+44,rW-10,6);x.fillRect(sx+5,ry+54,rW-10,6);
+   // LED parpadeante con color real de entorno
+   const blink=(t+k*20)%50<38;
+   x.fillStyle=blink?ev[1]:'#444';
+   x.fillRect(sx+rW-13,ry+45,6,4);
+   x.fillStyle=ev[1];x.font='bold 9px monospace';x.textAlign='center';
+   x.fillText(ev[0],sx+rW/2,ry+72);
+  });
+  // Rejilla de ventilación
+  x.fillStyle='#0004';x.fillRect(rx+rw/2-38,ry+rh-28,76,12);
+ } else if(idx===5){
+  // SALA DEL «VA»: Mesa de juntas madera oscura + borde dorado + sello «VA»
+  const tw=Math.min(140,rw-64),th=56,tx=rx+(rw-tw)/2,ty=ry+rh*0.56-th/2;
+  x.fillStyle='#0006';x.fillRect(tx+4,ty+5,tw,th);
+  x.fillStyle='#5c4022';x.fillRect(tx,ty,tw,th);
+  x.strokeStyle='#c9973f';x.lineWidth=2.5;x.strokeRect(tx,ty,tw,th);
+  // Sillas alrededor
+  x.fillStyle='#362616';
+  for(let k=0;k<3;k++){
+   const cx=tx+18+k*((tw-36)/2);
+   x.fillRect(cx-7,ty-10,14,7);
+   x.fillRect(cx-7,ty+th+3,14,7);
+  }
+  x.fillStyle='#ffd75a';x.font='bold 13px system-ui';x.textAlign='center';
+  x.fillText('«VA»',tx+tw/2,ty+th/2+5);
+ }
+}
+
+function sprite(p){
+ const moving=p.espera<=0;
+ const bob=moving?Math.round(Math.abs(Math.sin(p.paso))*-2):0;
+ const px=Math.round(p.px),py=Math.round(p.py)+bob;
+ const leg=moving?(Math.sin(p.paso)>0?2:-2):0;
+ const armTyping=!moving?(Math.sin(t/6+p.i)>0?-2:0):0;
+
+ // Anillo dorado si está seleccionado
+ if(p.i===selIdx){
+  x.strokeStyle='#ffd75a';x.lineWidth=2;
+  x.beginPath();x.ellipse(px,py+25,16,6,0,0,Math.PI*2);x.stroke();
+ }
+ // Sombra de contacto
+ x.fillStyle='#00000066';x.fillRect(px-9,py+23,19,5);
+ // Piernas
+ x.fillStyle='#24242d';
+ x.fillRect(px-6,py+13,5,10+leg);
+ x.fillRect(px+2,py+13,5,10-leg);
+ // Torso
+ x.fillStyle=p.color;x.fillRect(px-8,py-2,17,16);
+ x.fillStyle='#00000028';x.fillRect(px-8,py+9,17,5);
+ // Brazos (animan al caminar o teclear)
+ x.fillStyle=p.color;
+ x.fillRect(px-11,py+armTyping,4,10);
+ x.fillRect(px+8,py-armTyping,4,10);
+ // Cabeza
+ x.fillStyle='#f2c894';x.fillRect(px-6,py-16,13,13);
+ // Cabello base
+ x.fillStyle='#241a10';x.fillRect(px-6,py-16,13,4);
+ // Acento único por rol
+ if(p.acento==='crown'){x.fillStyle='#35b6ff';x.fillRect(px-4,py-20,9,3);x.fillStyle='#ffd75a';x.fillRect(px-1,py-22,3,2);}
+ else if(p.acento==='visor'){x.fillStyle='#8affc1';x.fillRect(px-5,py-11,11,4);}
+ else if(p.acento==='headset'){x.fillStyle='#ff7a17';x.fillRect(px-8,py-13,3,7);x.fillRect(px+6,py-13,3,7);}
+ else if(p.acento==='crest'){x.fillStyle='#bfeaff';x.fillRect(px-2,py-20,5,4);}
+ else if(p.acento==='glasses'){x.fillStyle='#ff5a5a';x.fillRect(px-5,py-10,4,3);x.fillRect(px+2,py-10,4,3);}
+ else if(p.acento==='goggles'){x.fillStyle='#ffd75a';x.fillRect(px-6,py-15,13,3);}
+ else if(p.acento==='cap'){x.fillStyle='#5ad0a0';x.fillRect(px-7,py-18,15,4);}
+ else if(p.acento==='shield'){x.fillStyle='#ffd75a';x.fillRect(px+8,py+2,5,7);}
+ // Ojos
+ x.fillStyle='#14100c';
+ const e=p.dir>0?1:-4;
+ x.fillRect(px+e,py-9,2,3);x.fillRect(px+e+5,py-9,2,3);
+ // Etiqueta de nombre
+ x.font='bold 11px system-ui';x.textAlign='center';
+ const nw=Math.ceil(x.measureText(p.nombre).width)+10;
+ x.fillStyle=p.i===selIdx?'#3a2a14':'#000000cc';
+ x.fillRect(px-nw/2,py+26,nw,15);
+ if(p.i===selIdx){x.strokeStyle='#ffd75a';x.lineWidth=1;x.strokeRect(px-nw/2,py+26,nw,15);}
+ x.fillStyle=p.i===selIdx?'#ffd75a':'#fff';
+ x.fillText(p.nombre,px,py+37);
+}
+
+/* Motor de burbujas anti-colisión (dibuja en capa superior sin solapamientos) */
+function dibujarBurbujas(){
+ if(modoBurbuja==='ninguna')return;
+ let activos=[];
+ if(modoBurbuja==='todas'||junta>0){
+  activos=P.filter(p=>p.burbuja>0||p.i===selIdx);
+ } else {
+  // Modo Inteligente: máximo 1 burbuja por sala (priorizando al rol seleccionado)
+  const porSala=new Map();
+  // Primero colocar al seleccionado si existe
+  const sel=P[selIdx];
+  if(sel){porSala.set(sel.casa,sel);}
+  // Para el resto de salas, rotar de forma limpia cada ~3.5s
+  const slotRot=Math.floor(t/210);
+  SALAS.forEach((_,si)=>{
+   if(porSala.has(si))return;
+   const enSala=P.filter(p=>p.casa===si);
+   if(enSala.length>0){
+    const elegido=enSala[slotRot%enSala.length];
+    porSala.set(si,elegido);
+   }
+  });
+  activos=[...porSala.values()];
+ }
+
+ x.font='11px system-ui';
+ const cajas=[];
+ // Priorizar al rol seleccionado primero para que conserve su posición ideal
+ activos.sort((a,b)=>(b.i===selIdx?1:0)-(a.i===selIdx?1:0)||a.py-b.py);
+
+ activos.forEach(p=>{
+  const txt=p.ticket;
+  const tw=Math.ceil(x.measureText(txt).width)+26;
+  const th=26;
+  let bx=Math.max(8,Math.min(W-8-tw,Math.round(p.px-tw/2)));
+  let by=Math.max(26,Math.round(p.py-48));
+
+  // Resolver colisiones contra burbujas ya colocadas
+  for(let tries=0;tries<8;tries++){
+   const choca=cajas.find(c=>!(bx+tw+4<c.x||bx>c.x+c.w+4||by+th+4<c.y||by>c.y+c.h+4));
+   if(!choca)break;
+   by=choca.y-th-6;
+   if(by<26){by=choca.y+choca.h+6;}
+  }
+  by=Math.max(26,Math.min(H-th-18,by));
+  cajas.push({x:bx,y:by,w:tw,h:th});
+
+  // Dibujar burbuja
+  x.fillStyle=p.i===selIdx?'#fff6df':'#fff8ec';
+  x.strokeStyle=p.i===selIdx?'#c9973f':'#8a6a3b';
+  x.lineWidth=p.i===selIdx?2:1.2;
+  x.beginPath();x.roundRect(bx,by,tw,th,7);x.fill();x.stroke();
+  // Punta apuntando al sprite solo si está justo encima
+  if(p.py-by>24&&p.py-by<72){
+   const tx=Math.max(bx+10,Math.min(bx+tw-10,Math.round(p.px)));
+   x.fillStyle=p.i===selIdx?'#fff6df':'#fff8ec';
+   x.beginPath();x.moveTo(tx-4,by+th-1);x.lineTo(tx+4,by+th-1);x.lineTo(tx,by+th+6);x.fill();
+  }
+  // Punto de color del rol + texto
+  x.fillStyle=p.color;x.fillRect(bx+7,by+9,8,8);
+  x.fillStyle='#1f160c';x.textAlign='left';
+  x.fillText(txt,bx+19,by+17.5);
+ });
+}
+
+let zoomSede = (window.innerWidth <= 520 ? 1.45 : 1);
+function dibujar(){
+ x.clearRect(0,0,W,H);
+ x.save();
+ if(zoomSede>1 && P[selIdx]){
+  const fp=P[selIdx];
+  const sc=zoomSede;
+  let ox=W/(2*sc)-fp.px, oy=H/(2*sc)-fp.py;
+  ox=Math.min(0,Math.max(W/sc-W,ox));
+  oy=Math.min(0,Math.max(H/sc-H,oy));
+  x.scale(sc,sc);
+  x.translate(ox,oy);
+ }
+ // 1. Salas + piso ajedrezado + borde + título
+ SALAS.forEach((s,idx)=>{
+  const [rx,ry,rw,rh,nom,bg,ac]=s;
+  x.fillStyle=bg;x.fillRect(rx,ry,rw,rh);
+  x.fillStyle='#ffffff0a';
+  for(let a=0;a<rw;a+=28)for(let b=0;b<rh;b+=28)if(((a/28)+(b/28))%2===1)x.fillRect(rx+a,ry+b,28,28);
+  x.strokeStyle='#8a6a3b';x.lineWidth=2.5;x.strokeRect(rx,ry,rw,rh);
+  // Banda de título superior
+  x.fillStyle='#00000055';x.fillRect(rx+2,ry+2,rw-4,24);
+  x.fillStyle=ac;x.fillRect(rx+2,ry+2,4,24);
+  x.fillStyle='#f3e9d7';x.font='bold 12px system-ui';x.textAlign='left';
+  x.fillText(nom,rx+12,ry+18);
+  drawRoomFurniture(s,idx);
+ });
+ // 2. Sprites ordenados por profundidad Y
+ [...P].sort((a,b)=>a.py-b.py).forEach(sprite);
+ // 3. Burbujas en capa superior sin solapamientos
+ dibujarBurbujas();
+ // 4. Banner de Junta si aplica
+ if(junta>0){
+  x.fillStyle='#1a1208ee';x.fillRect(W/2-220,H-28,440,24);
+  x.strokeStyle='#ff7a17';x.lineWidth=1.5;x.strokeRect(W/2-220,H-28,440,24);
+  x.fillStyle='#ffb25e';x.font='bold 13px system-ui';x.textAlign='center';
+  x.fillText('JUNTA EN SALA DEL «VA» — todos reportan, Luis decide',W/2,H-12);
+ }
+ x.restore();
+}
+
+function paso(){
+ if(!pausa){
+  t++;
+  if(junta>0){junta--;if(junta===0)P.forEach(p=>destino(p));}
+  P.forEach(p=>{
+   if(p.burbuja>0)p.burbuja--;
+   if(p.espera>0){p.espera--;return;}
+   const dx=p.tx-p.px,dy=p.ty-p.py,d=Math.hypot(dx,dy);
+   if(d<4){p.espera=75+Math.random()*135;destino(p);return;}
+   const v=1.18*vel;
+   p.px+=dx/d*v;p.py+=dy/d*v;p.dir=dx>=0?1:-1;p.paso+=0.24*vel;
+  });
+ }
+ if(document.getElementById('v-sede').classList.contains('on'))dibujar();
+ requestAnimationFrame(paso);
+}
+
+
+layoutSede(); seleccionarRol(0); paso();
+cv.addEventListener('click',e=>{
+  const r=cv.getBoundingClientRect();
+  let mx=(e.clientX-r.left)*W/r.width, my=(e.clientY-r.top)*H/r.height;
+  if(zoomSede>1 && P[selIdx]){
+    const fp=P[selIdx], sc=zoomSede;
+    let ox=W/(2*sc)-fp.px, oy=H/(2*sc)-fp.py;
+    ox=Math.min(0,Math.max(W/sc-W,ox)); oy=Math.min(0,Math.max(H/sc-H,oy));
+    mx = mx/sc - ox; my = my/sc - oy;
+  }
+  const p=[...P].sort((a,b)=>Math.hypot(a.px-mx,a.py-my)-Math.hypot(b.px-mx,b.py-my))[0];
+  if(Math.hypot(p.px-mx,p.py-my)<60){seleccionarRol(p.i);}
+});
+const bP=$('bPausa'),bV=$('bVel'),bB=$('bBurb'),bZ=$('bZoom'),bJ=$('bJunta');
+bP.onclick=()=>{pausa=!pausa;bP.querySelector('span').textContent=pausa?'Seguir':'Pausa';bP.classList.toggle('on',pausa);};
+bV.onclick=()=>{vel=vel===1?2:1;bV.textContent='Velocidad ×'+vel;};
+bB.onclick=()=>{
+  const ni=(MODOS_BURB.indexOf(modoBurbuja)+1)%MODOS_BURB.length;
+  modoBurbuja=MODOS_BURB[ni];
+  const etq={inteligente:'Inteligente',todas:'Todas',ninguna:'Ocultas'};
+  bB.textContent='Burbujas: '+etq[modoBurbuja]; dibujar();
+};
+if(bZ){
+  const syncZoomBtn=()=>{bZ.classList.toggle('on',zoomSede>1);bZ.querySelector('span').textContent=zoomSede>1?'Zoom ×1.45':'Vista completa';};
+  syncZoomBtn();
+  bZ.onclick=()=>{zoomSede=zoomSede>1?1:1.45;syncZoomBtn();dibujar();};
+}
+bJ.onclick=()=>{junta=900;P.forEach(p=>{p.espera=0;destino(p);p.burbuja=360;});dibujar();};
+addEventListener('resize',()=>{layoutSede();if($('v-sede').classList.contains('on'))dibujar();});
+
+/* ===== Segundo Cerebro Fusión #104/#105 ===== */
+(() => {
+  let scNotes=[
+    {t:"Índice",g:"memoria · leer primero",b:"Puerta de entrada del Segundo Cerebro.\nAntes de cada tarea, A.R.I.A. lee esta nota y [[Sobre Luis]].\nDesde aquí salta a [[A.R.I.A.]], [[Force Studios]] y [[Bucle FORJA]]."},
+    {t:"Sobre Luis",g:"memoria · preferencias",b:"Español directo, frases cortas, opciones concretas con «Ambas».\nCalidad antes que velocidad; verificar antes de afirmar.\nNada se publica, se gasta ni se borra sin su «va»."},
+    {t:"A.R.I.A.",g:"núcleo · CEO de operaciones",b:"Asistente y CEO de operaciones de [[Force Studios]].\nNúcleo 3D reactivo a voz con micrófono apagado por defecto (§12b).\nConecta con [[ECHO]], [[ANTIVIRUS]] y [[THE LAST SHELTER]]."},
+    {t:"Force Studios",g:"empresa · la forja",b:"La forja de Luis: muchos proyectos, un solo estándar.\nRegla katana: cada ronda es un pliegue, nunca rehacer desde cero.\nProyectos: [[A.R.I.A.]], [[ECHO]], [[ANTIVIRUS]], [[THE LAST SHELTER]]."},
+    {t:"ECHO",g:"coach de videojuegos · Android",b:"Coach móvil. Primero completar [[A.R.I.A.]], luego ECHO."},
+    {t:"ANTIVIRUS",g:"juego · itch.io",b:"Antivirus: Overdrive. Primer flujo a cobrar de [[Force Studios]]."},
+    {t:"THE LAST SHELTER",g:"juego · supervivencia",b:"De día saquear y levantar defensas; de noche combatir la horda al frente con tus sobrevivientes.\nFase 1 Móvil APK + Fase 2 Steam 2.5D/3D."},
+    {t:"Bucle FORJA",g:"método · calidad",b:"Gate >= 8 sin eje abajo de 8, anti-slop, panel móvil <=40% y capturas reales."}
+  ];
+  try{const s=localStorage.getItem("aria_sc_v2_2");if(s)scNotes=JSON.parse(s);}catch(e){}
+  let sel=2,pulses=0,view="portada",cosmic="galaxia";
+  const scLinks=n=>[...n.b.matchAll(/\[\[([^\]]+)\]\]/g)].map(m=>m[1]);
+  const COLORS=["#f59e0b","#38bdf8","#a78bfa","#34d399","#f472b6","#facc15"];
+  function save(){try{localStorage.setItem("aria_sc_v2_2",JSON.stringify(scNotes));}catch(e){}}
+  const scCv=$("scCv"), sCtx=scCv.getContext("2d");
+  let nodes=[],edges=[],sparks=[],W=0,H=0,cx=0,throneY=0,pan={x:0,y:0},zoom=1,morph=0;
+  function scLayout(){
+    const r=scCv.getBoundingClientRect(); if(r.width<20)return;
+    const d=Math.min(2,window.devicePixelRatio||1);
+    W=r.width; H=r.height; scCv.width=W*d; scCv.height=H*d; sCtx.setTransform(d,0,0,d,0,0);
+    cx=W/2; throneY=H*0.80; const cy=H/2, R=Math.min(W,H);
+    nodes=scNotes.map((n,i)=>{
+      const f=scNotes.length>1?i/(scNotes.length-1):.5;
+      const tx=44+f*(W-88), ty=H*0.11+Math.pow(Math.abs(f-.5)*2,1.5)*H*0.28+(i%3)*28;
+      const ring=1+(i%3), a=i*2.39996+0.7;
+      const gx=cx+Math.cos(a)*ring*R*0.145, gy=cy+Math.sin(a)*ring*R*0.115;
+      const side=i%2?1:-1, bf=(i>>1)/Math.max(1,Math.ceil(scNotes.length/2)-1||1);
+      const bx=cx+side*R*(0.10+0.24*Math.sin(bf*Math.PI)), by=cy-R*0.30+bf*R*0.60;
+      return{tx,ty,gx,gy,bx,by,i,c:COLORS[i%COLORS.length]};
+    });
+    edges=[]; scNotes.forEach((n,i)=>scLinks(n).forEach(t=>{const j=scNotes.findIndex(x=>x.t===t);if(j>=0&&j!==i)edges.push([i,j]);}));
+  }
+  window.__scRelayout=()=>{scLayout();fire(sel);};
+  function nodePos(n){
+    if(view==="portada")return{x:n.tx,y:n.ty};
+    const m=morph, gx=n.gx+(n.bx-n.gx)*m, gy=n.gy+(n.by-n.gy)*m;
+    return{x:(gx-W/2)*zoom+W/2+pan.x, y:(gy-H/2)*zoom+H/2+pan.y};
+  }
+  function origin(){return view==="portada"?{x:cx,y:throneY-40}:{x:W/2+pan.x,y:H/2+pan.y};}
+  function fire(i){if(!nodes[i])return;const o=origin(),p=nodePos(nodes[i]);sparks.push({x:o.x,y:o.y,tx:p.x,ty:p.y,to:i,p:0});pulses++;}
+  function renderSc(){
+    const q=$("scQ").value.toLowerCase(); $("scList").innerHTML="";
+    scNotes.forEach((n,i)=>{
+      if(q&&!n.t.toLowerCase().includes(q))return;
+      const b=document.createElement("button"); b.type="button"; b.className="sc-btn sc-note"+(i===sel?" on":"");
+      b.textContent=n.t;
+      const s=document.createElement("div"); s.style.fontSize="11px"; s.style.opacity=".75"; s.textContent=n.g; b.appendChild(s);
+      b.onclick=()=>selectSc(i); $("scList").appendChild(b);
+    });
+    const n=scNotes[sel]; $("scTitle").textContent=n.t; $("scTags").textContent=n.g; $("scBody").innerHTML="";
+    n.b.split(/(\[\[[^\]]+\]\])/g).forEach(p=>{
+      const m=p.match(/^\[\[([^\]]+)\]\]$/);
+      if(m){
+        const a=document.createElement("span"); a.className="sc-link"; a.textContent=m[1];
+        a.onclick=()=>{const j=scNotes.findIndex(x=>x.t===m[1]);if(j>=0)selectSc(j);}; $("scBody").appendChild(a);
+      } else $("scBody").appendChild(document.createTextNode(p));
+    });
+    $("scSn").textContent=scNotes.length;
+    $("scSl").textContent=scNotes.reduce((a,x)=>a+scLinks(x).length,0);
+    $("scSp").textContent=pulses;
+    scLayout();
+  }
+  function selectSc(i){sel=i;fire(i);renderSc();}
+  $("scQ").oninput=renderSc;
+  $("scAdd").onclick=()=>{
+    const t=$("scNt").value.trim(); if(!t)return;
+    scNotes.push({t,g:"nota de Luis",b:$("scNb").value.trim()||"Sin texto todavía. Enlaza con [[Índice]]."});
+    $("scNt").value=$("scNb").value=""; save(); selectSc(scNotes.length-1);
+  };
+  function setScView(v){
+    view=v; $("scShell").classList.toggle("trabajo",v==="trabajo");
+    $("scVPortada").classList.toggle("on",v==="portada"); $("scVTrabajo").classList.toggle("on",v==="trabajo");
+    $("scCosmicTools").style.display=v==="trabajo"?"flex":"none";
+    $("scModeName").textContent=v==="portada"?"PORTADA":"TRABAJO";
+    $("scModeSub").textContent=v==="portada"?"Árbol multiversal: tronco y ramas luminosas son las líneas de tiempo, cada fruto una nota.":"Cada nota es una estrella, cada enlace una órbita; el núcleo dorado sigue mandando.";
+    $("scMapTitle").textContent=v==="portada"?"El Árbol de las Líneas":"Mapa Cósmico de Memoria";
+    $("scHint").textContent=v==="portada"?"Toca un fruto luminoso para abrir su nota.":"Arrastra para mover, rueda para zoom, toca una estrella.";
+    sparks=[]; scLayout(); fire(sel); renderSc();
+  }
+  $("scVPortada").onclick=()=>setScView("portada"); $("scVTrabajo").onclick=()=>setScView("trabajo");
+  $("scVg").onclick=()=>{cosmic="galaxia";$("scVg").classList.add("on");$("scVc").classList.remove("on");scLayout();fire(sel);};
+  $("scVc").onclick=()=>{cosmic="cerebro";$("scVc").classList.add("on");$("scVg").classList.remove("on");scLayout();fire(sel);};
+  $("scVz").onclick=()=>{pan={x:0,y:0};zoom=1;};
+  function strand(x1,y1,x2,y2,w,col,glow,bend){
+    const mx=(x1+x2)/2+(bend||0), my=(y1+y2)/2-Math.abs(x2-x1)*0.18-14;
+    sCtx.strokeStyle=col; sCtx.lineWidth=w; sCtx.lineCap="round";
+    sCtx.shadowColor=glow||"#22c55e"; sCtx.shadowBlur=glow?10:0;
+    sCtx.beginPath(); sCtx.moveTo(x1,y1); sCtx.quadraticCurveTo(mx,my,x2,y2); sCtx.stroke(); sCtx.shadowBlur=0;
+  }
+  function drawTree(t){
+    for(let k=0;k<90;k++){const px=(k*97.3)%W,py=(k*57.7)%(H*0.8);sCtx.fillStyle=k%4?"#bbf7d044":"#fde68a88";sCtx.beginPath();sCtx.arc(px,py,k%5?1:1.7,0,7);sCtx.fill();}
+    for(let k=-3;k<=3;k++)strand(cx,throneY+20,cx+k*(W*0.13),H-6,2,k%2?"#166534":"#b4530966","#22c55e",k*10);
+    nodes.forEach((n,i)=>{const on=i===sel;strand(cx,H*0.42,n.tx,n.ty,on?3.2:1.8,on?"#86efac":"#1d9a4c","#22c55e",(n.tx-cx)*0.12);});
+    edges.forEach(([a,b])=>strand(nodes[a].tx,nodes[a].ty,nodes[b].tx,nodes[b].ty,1,"#22c55e44",null,14));
+    const s=Math.min(W,H)/320; sCtx.save(); sCtx.translate(cx,throneY); sCtx.scale(s,s);
+    for(let k=0;k<7;k++){const off=(k-3)*7,sw=Math.sin(t*0.9+k)*5;sCtx.strokeStyle=k%2?"#22c55e":"#f59e0b";sCtx.lineWidth=k%2?3.2:2;sCtx.beginPath();sCtx.moveTo(off*1.5,24);sCtx.bezierCurveTo(off*2+sw,-28,off*1.4-sw,-88,off*3.1+sw,-152);sCtx.stroke();}
+    const r=14+Math.sin(t*2.4)*2; sCtx.fillStyle="#fbbf24"; sCtx.beginPath(); sCtx.arc(0,-48,r*0.65,0,7); sCtx.fill();
+    sCtx.strokeStyle="#fde68a"; sCtx.lineWidth=1.5; sCtx.beginPath(); sCtx.arc(0,-48,r+5,t*0.7,t*0.7+4.2); sCtx.stroke();
+    sCtx.restore();
+    const scPlaced=[];
+    function drawScLabel(raw,px,py,rad,col,idx){
+      const txt=raw.length>20?raw.slice(0,19)+'…':raw;
+      sCtx.font="600 11px system-ui"; sCtx.textAlign="center";
+      const tw=sCtx.measureText(txt).width+10, th=15;
+      let lx=Math.max(tw/2+4,Math.min(W-tw/2-4,px));
+      let ly=(idx%2===1)?(py+rad+14):(py-rad-7);
+      for(let tries=0;tries<8;tries++){
+        const hit=scPlaced.find(box=>!(lx+tw/2+2<box.x||lx-tw/2-2>box.x+box.w||ly+2<box.y||ly-th-2>box.y+box.h));
+        if(!hit)break;
+        ly = (ly<py) ? hit.y-4 : hit.y+hit.h+th+4;
+      }
+      ly=Math.max(th+4,Math.min(H-6,ly));
+      scPlaced.push({x:lx-tw/2,y:ly-th,w:tw,h:th});
+      sCtx.fillStyle="rgba(3,9,6,0.72)";
+      sCtx.beginPath(); sCtx.roundRect(lx-tw/2,ly-th+2,tw,th,4); sCtx.fill();
+      sCtx.fillStyle=col;
+      sCtx.fillText(txt,lx,ly);
+    }
+    nodes.forEach((n,i)=>{
+      const rad=(i===sel?12:8)+Math.sin(t*2+i)*1.3;
+      const g=sCtx.createRadialGradient(n.tx,n.ty,1,n.tx,n.ty,rad*2);
+      g.addColorStop(0,"#fef3c7"); g.addColorStop(.4,i===sel?"#f59e0b":"#22c55e"); g.addColorStop(1,"#22c55e00");
+      sCtx.fillStyle=g; sCtx.beginPath(); sCtx.arc(n.tx,n.ty,rad*2,0,7); sCtx.fill();
+      sCtx.fillStyle=i===sel?"#fbbf24":"#4ade80"; sCtx.beginPath(); sCtx.arc(n.tx,n.ty,rad*0.6,0,7); sCtx.fill();
+      drawScLabel(scNotes[i].t,n.tx,n.ty,rad,"#e7f9ec",i);
+    });
+  }
+  function drawCosmic(t){
+    const target=cosmic==="cerebro"?1:0; morph+=(target-morph)*0.06;
+    for(let k=0;k<100;k++){sCtx.fillStyle="rgba(199,210,254,"+(0.2+0.5*Math.abs(Math.sin(t+k)))+")";sCtx.beginPath();sCtx.arc((k*197.3)%W,(k*113.7)%H,k%9?1:1.6,0,7);sCtx.fill();}
+    const ccx=W/2+pan.x, ccy=H/2+pan.y;
+    const g=sCtx.createRadialGradient(ccx,ccy,2,ccx,ccy,30*zoom);
+    g.addColorStop(0,"#fef3c7"); g.addColorStop(.55,"#f59e0b"); g.addColorStop(1,"#92400e00");
+    sCtx.fillStyle=g; sCtx.beginPath(); sCtx.arc(ccx,ccy,(22+Math.sin(t*2.4)*2)*zoom,0,7); sCtx.fill();
+    edges.forEach(([a,b])=>{const A=nodePos(nodes[a]),B=nodePos(nodes[b]);sCtx.strokeStyle=(a===sel||b===sel)?"#f59e0bcc":"#6366f155";sCtx.lineWidth=(a===sel||b===sel)?1.8:1;sCtx.beginPath();sCtx.moveTo(A.x,A.y);sCtx.quadraticCurveTo((A.x+B.x)/2,(A.y+B.y)/2-14*zoom,B.x,B.y);sCtx.stroke();});
+    const scPlaced=[{x:ccx-24*zoom,y:ccy-24*zoom,w:48*zoom,h:48*zoom}];
+    nodes.forEach((n,i)=>{
+      const P=nodePos(n), r=((i===sel?11:7.5)+Math.sin(t*2+i)*1.1)*Math.min(zoom,1.4);
+      sCtx.fillStyle=n.c; sCtx.beginPath(); sCtx.arc(P.x,P.y,r,0,7); sCtx.fill();
+      const raw=scNotes[i].t, txt=raw.length>20?raw.slice(0,19)+'…':raw;
+      sCtx.font="600 11px system-ui"; sCtx.textAlign="center";
+      const tw=sCtx.measureText(txt).width+10, th=15;
+      let lx=Math.max(tw/2+4,Math.min(W-tw/2-4,P.x));
+      let ly=(P.y>ccy)?(P.y+r+14):(P.y-r-7);
+      for(let tries=0;tries<8;tries++){
+        const hit=scPlaced.find(box=>!(lx+tw/2+2<box.x||lx-tw/2-2>box.x+box.w||ly+2<box.y||ly-th-2>box.y+box.h));
+        if(!hit)break;
+        ly = (P.y<=ccy) ? hit.y-4 : hit.y+hit.h+th+4;
+      }
+      ly=Math.max(th+4,Math.min(H-6,ly));
+      scPlaced.push({x:lx-tw/2,y:ly-th,w:tw,h:th});
+      sCtx.fillStyle="rgba(3,7,18,0.78)";
+      sCtx.beginPath(); sCtx.roundRect(lx-tw/2,ly-th+2,tw,th,4); sCtx.fill();
+      sCtx.fillStyle="#e0e7ff";
+      sCtx.fillText(txt,lx,ly);
+    });
+  }
+  let st0=performance.now();
+  function scLoop(now){
+    if($("v-cerebro").classList.contains("on")){
+      if(W<20)scLayout();
+      if(W>=20){
+        const t=(now-st0)/1000; sCtx.clearRect(0,0,W,H);
+        if(view==="portada")drawTree(t);else drawCosmic(t);
+        sparks=sparks.filter(s=>s.p<1);
+        sparks.forEach(s=>{s.p+=0.024;const e=s.p,px=s.x+(s.tx-s.x)*e,py=s.y+(s.ty-s.y)*e-Math.sin(e*Math.PI)*36;sCtx.fillStyle="#fef3c7";sCtx.beginPath();sCtx.arc(px,py,3.8,0,7);sCtx.fill();});
+      }
+    }
+    requestAnimationFrame(scLoop);
+  }
+  let scDrag=null, scMoved=0;
+  scCv.addEventListener("pointerdown",e=>{scDrag={x:e.clientX,y:e.clientY};scMoved=0;scCv.setPointerCapture(e.pointerId);});
+  scCv.addEventListener("pointermove",e=>{if(!scDrag||view!=="trabajo")return;const dx=e.clientX-scDrag.x,dy=e.clientY-scDrag.y;scMoved+=Math.abs(dx)+Math.abs(dy);pan.x+=dx;pan.y+=dy;scDrag={x:e.clientX,y:e.clientY};});
+  scCv.addEventListener("pointerup",e=>{scDrag=null;if(view==="trabajo"&&scMoved>6)return;const r=scCv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let best=-1,bd=1e9;nodes.forEach((n,i)=>{const P=nodePos(n),d=(P.x-px)**2+(P.y-py)**2;if(d<bd){bd=d;best=i;}});if(best>=0&&bd<1800)selectSc(best);});
+  scCv.addEventListener("wheel",e=>{if(view!=="trabajo")return;e.preventDefault();zoom=Math.max(0.55,Math.min(2.4,zoom*(e.deltaY<0?1.12:0.89)));},{passive:false});
+  addEventListener("resize",scLayout);
+  renderSc(); requestAnimationFrame(scLoop);
+  window.__scFusion={get view(){return view},get cosmic(){return cosmic},get zoom(){return zoom},get sel(){return sel},notes:()=>scNotes.length,title:()=>scNotes[sel].t};
+})();
+
+/* ===== Puente Android AriaNative + §12b Voz + Bóveda ===== */
+(() => {
+  const hasNative = typeof window.AriaNative !== 'undefined';
+  const micBtn = $('m4-mic-toggle-btn'), micSub = $('m4-mic-status'), micHeaderTag = $('micHeaderTag');
+  const modeBtn = $('m4-voice-mode-btn'), modeSub = $('m4-voice-mode-label');
+  const driveBtn = $('m4-drive-connect-btn'), driveSub = $('m4-drive-status');
+  const killBtn = $('btn-kill-switch'), killSub = $('kill-status-label');
+  let micEnabled = hasNative && window.AriaNative.isMicEnabled ? !!window.AriaNative.isMicEnabled() : false;
+  let voiceMode = hasNative && window.AriaNative.getVoiceMode ? String(window.AriaNative.getVoiceMode()) : 'push_to_talk';
+  let liveActive = false;
+
+  function renderM4(){
+    if(micBtn&&micSub){
+      micBtn.textContent = micEnabled ? 'Apagar' : 'Activar';
+      micSub.textContent = micEnabled ? 'Micrófono habilitado · indicador activo (0 audio en disco)' : 'Apagado por defecto (§12b · 0 audio guardado)';
+    }
+    if(micHeaderTag){
+      micHeaderTag.textContent = micEnabled ? 'Mic ACTIVO' : 'Mic OFF (§12b)';
+      micHeaderTag.className = micEnabled ? 'amar' : 'ok';
+    }
+    if(modeSub){
+      modeSub.textContent = voiceMode==='wake_word_local' ? 'Wake Word Local (opt-in)' : 'Push-to-Talk (seguro)';
+    }
+  }
+  renderM4();
+
+  function stopLive(){
+    if(hasNative&&window.AriaNative.stopLiveVoice)window.AriaNative.stopLiveVoice();
+    liveActive=false; window.__ariaLiveRms=0;
+    setCoreState('reposo');
+    const tb=$('btn-voice-toggle'); if(tb)tb.textContent=hasNative?'Hablar en vivo':'Simular voz en vivo';
+  }
+  function startLive(){
+    if(hasNative){
+      if(!micEnabled){$('voice-state').textContent='Micrófono apagado · Actívalo en Config (§12b)';showToast('Micrófono apagado (§12b)');return;}
+      window.AriaNative.startLiveVoice('es-MX');
+      liveActive=true; setCoreState('escuchando');
+      $('btn-voice-toggle').textContent='Detener escucha';
+    } else {
+      liveActive=!liveActive;
+      setCoreState(liveActive?'hablando':'reposo');
+      $('voice-state').textContent=liveActive?'Simulando respuesta hablada de A.R.I.A.…':'En espera · §12b Mic OFF';
+      $('btn-voice-toggle').textContent=liveActive?'Detener simulación':'Simular voz en vivo';
+      if(liveActive)setTimeout(()=>{if(liveActive){liveActive=false;setCoreState('reposo');$('btn-voice-toggle').textContent='Simular voz en vivo';$('voice-state').textContent='En espera · §12b Mic OFF';}},3800);
+    }
+  }
+
+  if(micBtn)micBtn.onclick=()=>{micEnabled=!micEnabled;if(hasNative&&window.AriaNative.setMicEnabled)window.AriaNative.setMicEnabled(micEnabled);if(!micEnabled)stopLive();renderM4();};
+  if(modeBtn)modeBtn.onclick=()=>{voiceMode=voiceMode==='push_to_talk'?'wake_word_local':'push_to_talk';if(hasNative&&window.AriaNative.setVoiceMode)voiceMode=String(window.AriaNative.setVoiceMode(voiceMode));renderM4();};
+  if(driveBtn)driveBtn.onclick=()=>{if(hasNative&&window.AriaNative.startDriveOAuth){driveSub.textContent='Abriendo navegador seguro de Google...';window.AriaNative.startDriveOAuth();}else{driveSub.textContent='Requiere APK Android + Cloud Run configurado';showToast('Conecta Cloud Run en APK para Drive OAuth');}};
+  if(killBtn)killBtn.onclick=()=>{
+    micEnabled=false; stopLive(); renderM4();
+    if(hasNative&&window.AriaNative.setKillSwitch)window.AriaNative.setKillSwitch(true);
+    if(killSub)killSub.textContent='Kill Switch activado · sesiones detenidas';
+    showToast('Kill Switch activado: captura y sesiones detenidas');
+  };
+
+  $('btn-save-vault').onclick=()=>{
+    const url=($('input-cloudrun-url').value||'').trim(), tok=($('input-session-token').value||'').trim();
+    if(!url.startsWith('https://')){showToast('La URL debe empezar con https:// (Cloud Run)');return;}
+    if(tok.length<16){showToast('El token debe tener al menos 16 caracteres');return;}
+    if(!hasNative||typeof window.AriaNative.saveConfig!=='function'){showToast('Sin puente Android: abre la APK para guardar en Bóveda');return;}
+    let ok=false; try{ok=window.AriaNative.saveConfig(url,tok);}catch(e){ok=false;}
+    if(!ok){showToast('No se pudo guardar: revisa URL y token');return;}
+    $('vault-status-sub').textContent='Configurado · Cifrado AES-256-GCM';
+    $('input-session-token').value=''; showToast('Credenciales guardadas en Bóveda cifrada');
+  };
+
+  $('btn-open-voice').onclick=()=>{$('voice-overlay').classList.add('open');if(!liveActive)startLive();};
+  $('btn-composer-voice').onclick=()=>{
+    if(!hasNative){setCoreState('hablando');setTimeout(()=>setCoreState('reposo'),3600);showToast('Demostración 3D activa · Mic apagado (§12b)');}
+    else{$('voice-overlay').classList.add('open');startLive();}
+  };
+  $('btn-close-voice').onclick=()=>{$('voice-overlay').classList.remove('open');stopLive();};
+  $('btn-voice-toggle').onclick=()=>{if(liveActive)stopLive();else startLive();};
+  document.querySelectorAll('[data-voice-cmd]').forEach(b=>b.onclick=()=>{
+    const c=b.dataset.voiceCmd;
+    $('voice-transcript').textContent=c==='brief'?'«Pendientes en espera de tu "va": llave Cloud Run y entrega final.»':'«8/8 Forjadores activos en la Sede Pixel sin colisiones.»';
+    setCoreState('hablando'); setTimeout(()=>setCoreState('reposo'),2600);
+  });
+
+  window.addEventListener('aria:focus-chat',()=>{ir('centro');$('orden').focus();});
+  window.addEventListener('aria:open-voice',()=>{$('voice-overlay').classList.add('open');if(hasNative&&!liveActive)startLive();else if(hasNative)window.AriaNative.sendBargeIn();});
+  window.addEventListener('aria:shared-item',e=>{const tx=(e&&e.detail&&e.detail.text)?String(e.detail.text):'';ir('centro');if(tx)$('orden').value=tx;$('orden').focus();});
+  window.addEventListener('aria:orb-rms',e=>{const r=(e&&e.detail&&typeof e.detail.rms==='number')?e.detail.rms:0;document.documentElement.style.setProperty('--aria-live-rms',r.toFixed(3));window.__ariaLiveRms=r;});
+  window.addEventListener('aria:voice-event',e=>{const ev=(e&&e.detail)||{};if(ev.orb_state)setCoreState(String(ev.orb_state));});
+  window.addEventListener('aria:chat-reply',e=>{const d=(e&&e.detail)||{};if(d.ok)$('respuesta').textContent='A.R.I.A.: '+JSON.stringify(d.data);else $('respuesta').textContent='Estado: '+(d.error||'CONFIG_REQUIRED');});
+  window.addEventListener('aria:drive-oauth',e=>{const d=(e&&e.detail)||{};if(driveSub)driveSub.textContent=d.ok?'Google Drive vinculado (tokens AES-256-GCM)':('Error OAuth: '+(d.error||'revisa config'));});
+  window.addEventListener('aria:kill-switch',()=>{stopLive();showToast('Kill Switch confirmado por Android');});
+
+  try{
+    if(hasNative&&typeof window.AriaNative.getCloudRunUrl==='function'){
+      const u=window.AriaNative.getCloudRunUrl()||''; if(u)$('input-cloudrun-url').value=u;
+      if(u&&window.AriaNative.hasSessionToken&&window.AriaNative.hasSessionToken())$('vault-status-sub').textContent='Configurado · Cifrado AES-256-GCM';
+    }
+  }catch(e){}
+})();
+
+window.__ariaApp={P,SALAS,ir,menu,seleccionarRol,get modoBurbuja(){return modoBurbuja},get t(){return t},get zoomSede(){return zoomSede}};
+const _sp=new URLSearchParams(location.search);const _v=_sp.get('vista');if(_v&&TITULOS[_v])ir(_v);if(_sp.get('menu')==='1')menu(true);
+})();
+</script>
+<script>
+/* A.R.I.A. v2.2 — Capa PWA (Service Worker + Install Prompt + Micrófono Web Audio RMS §12b)
+ * © 2026 Force Studios. Todos los derechos reservados.
+ */
+(() => {
+  const swStatus = document.getElementById('pwa-install-status');
+  const installBtnTop = document.getElementById('btnInstallPwa');
+  const installBtnCfg = document.getElementById('btnInstallPwaConfig');
+  const checkSwBtn = document.getElementById('btnCheckSw');
+  const micBtn = document.getElementById('m4-mic-toggle-btn');
+  const micSub = document.getElementById('m4-mic-status');
+  const micTag = document.getElementById('micHeaderTag');
+  const killBtn = document.getElementById('btn-kill-switch');
+  const voiceOverlay = document.getElementById('voice-overlay');
+  const voiceState = document.getElementById('voice-state');
+  const voiceToggle = document.getElementById('btn-voice-toggle');
+  const voiceClose = document.getElementById('btn-close-voice');
+
+  let deferredPrompt = null;
+  const canUseSw = 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+
+  if (canUseSw) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then((reg) => {
+          window.__ariaSwRegistered = true;
+          if (swStatus) swStatus.textContent = 'Modo offline activo · Service Worker listo (' + (reg.scope || './') + ')';
+        })
+        .catch((err) => {
+          window.__ariaSwRegistered = false;
+          if (swStatus) swStatus.textContent = 'Sin Service Worker: ' + (err && err.message ? err.message : 'contexto no seguro');
+        });
+    });
+  } else {
+    window.__ariaSwRegistered = false;
+    if (swStatus) swStatus.textContent = 'Abre por https:// o http://localhost para activar instalación y modo offline.';
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtnTop) installBtnTop.style.display = 'inline-flex';
+    if (swStatus) swStatus.textContent = 'Instalación directa disponible. Toca «Instalar App».';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    if (installBtnTop) installBtnTop.style.display = 'none';
+    if (swStatus) swStatus.textContent = 'A.R.I.A. instalada en tu dispositivo.';
+  });
+
+  async function triggerInstall() {
+    if (!deferredPrompt) {
+      if (swStatus) swStatus.textContent = 'En Chrome: menú ⋮ → «Instalar app». En Safari iOS: Compartir → «Agregar a inicio».';
+      return;
+    }
+    deferredPrompt.prompt();
+    const res = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (installBtnTop) installBtnTop.style.display = 'none';
+    if (swStatus) swStatus.textContent = res && res.outcome === 'accepted' ? 'Instalación aceptada.' : 'Instalación pospuesta.';
+  }
+  if (installBtnTop) installBtnTop.addEventListener('click', triggerInstall);
+  if (installBtnCfg) installBtnCfg.addEventListener('click', triggerInstall);
+
+  if (checkSwBtn) {
+    checkSwBtn.addEventListener('click', async () => {
+      if (!canUseSw) {
+        if (swStatus) swStatus.textContent = 'Contexto local sin HTTP/HTTPS; el modo offline requiere localhost o https://.';
+        return;
+      }
+      const keys = ('caches' in window) ? await caches.keys() : [];
+      if (swStatus) swStatus.textContent = 'Cachés offline: ' + (keys.length ? keys.join(', ') : 'vacío') + ' · SW: ' + (window.__ariaSwRegistered ? 'activo' : 'pendiente');
+    });
+  }
+
+  // ===== Web Audio Real RMS Microphone Adapter (ONLY when !window.AriaNative and user toggles ON, §12b) =====
+  if (typeof window.AriaNative === 'undefined') {
+    let webStream = null, audioCtx = null, rafId = 0, webMicAllowed = false;
+
+    function stopWebAudio() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      if (webStream) { webStream.getTracks().forEach((tr) => tr.stop()); webStream = null; }
+      if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+      window.__ariaLiveRms = 0;
+      window.dispatchEvent(new CustomEvent('aria:orb-rms', { detail: { rms: 0 } }));
+    }
+
+    async function startWebAudio() {
+      if (!webMicAllowed) return false;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (voiceState) voiceState.textContent = 'Micrófono web no disponible (requiere HTTPS o localhost). Usando demo RMS.';
+        return false;
+      }
+      try {
+        stopWebAudio();
+        webStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        const src = audioCtx.createMediaStreamSource(webStream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const buf = new Uint8Array(analyser.fftSize);
+        if (window.__ariaCore3D) window.__ariaCore3D.setState('escuchando');
+        if (voiceState) voiceState.textContent = 'Escuchando micrófono local (0 audio guardado · §12b)';
+        const pump = () => {
+          if (!webStream) return;
+          analyser.getByteTimeDomainData(buf);
+          let sum = 0;
+          for (let i = 0; i < buf.length; i++) {
+            const v = (buf[i] - 128) / 128;
+            sum += v * v;
+          }
+          const rms = Math.min(1, Math.sqrt(sum / buf.length) * 2.6);
+          window.__ariaLiveRms = rms;
+          window.dispatchEvent(new CustomEvent('aria:orb-rms', { detail: { rms } }));
+          rafId = requestAnimationFrame(pump);
+        };
+        rafId = requestAnimationFrame(pump);
+        return true;
+      } catch (err) {
+        stopWebAudio();
+        if (voiceState) voiceState.textContent = 'Permiso de micrófono no concedido. Usando demostración RMS.';
+        return false;
+      }
+    }
+
+    if (micBtn) {
+      micBtn.addEventListener('click', () => {
+        setTimeout(() => {
+          webMicAllowed = (micBtn.textContent || '').trim() === 'Apagar';
+          if (micSub && webMicAllowed) {
+            micSub.textContent = 'Micrófono web habilitado · 0 audio en disco (§12b)';
+          }
+          if (micTag) {
+            micTag.textContent = webMicAllowed ? 'Mic WEB ON' : 'Mic OFF (§12b)';
+          }
+          if (!webMicAllowed) stopWebAudio();
+        }, 0);
+      });
+    }
+
+    if (voiceToggle) {
+      voiceToggle.addEventListener('click', () => {
+        if (webMicAllowed && voiceOverlay && voiceOverlay.classList.contains('open')) {
+          if (webStream) stopWebAudio(); else startWebAudio();
+        }
+      });
+    }
+    if (voiceClose) voiceClose.addEventListener('click', stopWebAudio);
+    if (killBtn) killBtn.addEventListener('click', () => { webMicAllowed = false; stopWebAudio(); });
+    window.addEventListener('pagehide', stopWebAudio);
+    window.__ariaPwa = { get swRegistered() { return !!window.__ariaSwRegistered; }, stopWebAudio };
+  }
+})();
+</script>
+
+</body>
+</html>

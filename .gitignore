@@ -1,0 +1,10 @@
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.keystore
+*.jks
+*.apk
+.DS_Store
+node_modules/
